@@ -30,3 +30,13 @@ flowchart TD
     G3 -- No --> T8[Generar Recomendación de Orden de Compra]:::task
     T8 --> T9[Registrar Log en MongoDB]:::task
     T9 --> End3([Fin: Sugerencia de Compra Emitida]):::endEvent
+
+
+flowchart LR
+    A[Monitoreo Continuo PostgreSQL] --> B{¿Stock WH-PROD < Reorder Point?}
+    B -- No --> A
+    B -- Sí --> C{¿Stock WH-CENT >= Déficit?}
+    C -- Sí --> D[Agente IA: Genera Orden de Traslado Interno]
+    C -- No --> E[Agente IA: Dispara Corrida MRP y Orden de Compra]
+    D --> F[Guardar Evidencia en MongoDB]
+    E --> F
