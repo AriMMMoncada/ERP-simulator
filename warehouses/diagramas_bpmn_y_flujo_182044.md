@@ -30,8 +30,13 @@ flowchart TD
     G3 -- No --> T8[Generar Recomendación de Orden de Compra]:::task
     T8 --> T9[Registrar Log en MongoDB]:::task
     T9 --> End3([Fin: Sugerencia de Compra Emitida]):::endEvent
+```
 
+---
 
+## 2. Diagrama de Flujo: Decisión del Agente Inteligente de Inventarios
+
+```mermaid
 flowchart LR
     A[Monitoreo Continuo PostgreSQL] --> B{¿Stock WH-PROD < Reorder Point?}
     B -- No --> A
@@ -40,3 +45,4 @@ flowchart LR
     C -- No --> E[Agente IA: Dispara Corrida MRP y Orden de Compra]
     D --> F[Guardar Evidencia en MongoDB]
     E --> F
+```
