@@ -13,7 +13,7 @@ mongo = MongoClient("mongodb://localhost:27017", serverSelectionTimeoutMS=3000)
 print("MongoDB OK:", mongo.server_info()["version"])
 
 driver = GraphDatabase.driver("bolt://localhost:7687",
-                              auth=("neo4j", "SuperPassword123"))clea
+                              auth=("neo4j", "SuperPassword123"))
 driver.verify_connectivity()
 print("Neo4j OK")
 driver.close()
