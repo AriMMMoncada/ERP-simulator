@@ -69,19 +69,19 @@ El workflow de GitHub Actions ejecuta todo esto automáticamente con Neo4j en un
 
 ## Evidencias
 **GitHub Actions - agente (pruebas, agente y grafo validados)**
-![Actions agente](evidencias/01_actions_agente.png)
+![Actions agente](01_actions_agente.png)
 
 **GitHub Actions - tutorial de Neo4j**
-![Actions tutorial](evidencias/02_actions_tutorial.png)
+![Actions tutorial](02_actions_tutorial.png)
 
 **Tutorial de DataCamp en Google Colab con AuraDB**
-![Ingesta](evidencias/03_colab_ingesta.png)
-![Consultas](evidencias/04_colab_consultas.png)
+![Ingesta](03_colab_ingesta.png)
+![Consultas](04_colab_consultas.png)
 
 **Grafo del agente en AuraDB**
-![Grafo del agente](evidencias/05_colab_grafo_demanda.png)
-![Instancia Aura](evidencias/06_aura_instancia.png)
-![Grafo visual](evidencias/07_aura_grafo_visual.png)
+![Grafo del agente](05_colab_grafo_demanda.png)
+![Instancia Aura](06_aura_instancia.png)
+![Grafo visual](07_aura_grafo_visual.png)
 
 ## Relación con el proyecto
 El agente toma las previsiones de demanda y las convierte en alertas y recomendaciones
