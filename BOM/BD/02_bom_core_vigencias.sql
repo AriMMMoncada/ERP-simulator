@@ -227,3 +227,175 @@ DROP TRIGGER IF EXISTS trg_check_detalle_bom ON bom_detalle;
 CREATE TRIGGER trg_check_detalle_bom
 BEFORE INSERT OR UPDATE OR DELETE ON bom_detalle
 FOR EACH ROW EXECUTE FUNCTION trg_validar_detalle_bom();
+
+-- 5. PROCEDIMIENTOS Y FUNCIONES DE VERSIONAMIENTO Y VIGENCIA
+
+-- 5.1 Clonación atómica de una BOM existente hacia un nuevo BORRADOR (RN06 / RN-09)
+CREATE OR REPLACE FUNCTION fn_clonar_bom(
+    p_bom_id_origen BIGINT,
+    p_nueva_version VARCHAR(20),
+    p_usuario VARCHAR(100),
+    p_notas TEXT DEFAULT 'Revisión clonada a partir de versión previa'
+)
+RETURNS BIGINT AS $$
+DECLARE
+    v_nuevo_bom_id BIGINT;
+    v_parent_sku VARCHAR(50);
+    v_cantidad_base NUMERIC(14, 4);
+    v_uom_id VARCHAR(10);
+BEGIN
+    SELECT parent_sku, cantidad_base, uom_id
+    INTO v_parent_sku, v_cantidad_base, v_uom_id
+    FROM bom_cabecera
+    WHERE bom_id = p_bom_id_origen;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Error RN-09: La BOM origen con ID % no existe.', p_bom_id_origen;
+    END IF;
+
+    INSERT INTO bom_cabecera (
+        parent_sku,
+        version_codigo,
+        cantidad_base,
+        uom_id,
+        estado,
+        fecha_inicio,
+        fecha_fin,
+        notas_ingenieria,
+        usuario_creacion
+    ) VALUES (
+        v_parent_sku,
+        p_nueva_version,
+        v_cantidad_base,
+        v_uom_id,
+        'BORRADOR',
+        CURRENT_TIMESTAMP,
+        NULL,
+        p_notas,
+        p_usuario
+    )
+    RETURNING bom_id INTO v_nuevo_bom_id;
+
+    INSERT INTO bom_detalle (
+        bom_id,
+        component_sku,
+        cantidad,
+        uom_id,
+        scrap_merma,
+        notas_posicion
+    )
+    SELECT
+        v_nuevo_bom_id,
+        component_sku,
+        cantidad,
+        uom_id,
+        scrap_merma,
+        notas_posicion
+    FROM bom_detalle
+    WHERE bom_id = p_bom_id_origen;
+
+    RETURN v_nuevo_bom_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 5.2 Selección exacta de versión vigente por fecha (soporte a BOMGraphExplosionAgent)
+CREATE OR REPLACE FUNCTION fn_obtener_bom_vigente(
+    p_parent_sku VARCHAR(50),
+    p_fecha_demanda TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+)
+RETURNS TABLE (
+    bom_id BIGINT,
+    parent_sku VARCHAR(50),
+    version_codigo VARCHAR(20),
+    cantidad_base NUMERIC(14, 4),
+    uom_id VARCHAR(10),
+    fecha_inicio TIMESTAMPTZ,
+    fecha_fin TIMESTAMPTZ,
+    total_componentes BIGINT
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT
+        c.bom_id,
+        c.parent_sku,
+        c.version_codigo,
+        c.cantidad_base,
+        c.uom_id,
+        c.fecha_inicio,
+        c.fecha_fin,
+        COUNT(d.linea_id) AS total_componentes
+    FROM bom_cabecera c
+    LEFT JOIN bom_detalle d ON c.bom_id = d.bom_id
+    WHERE c.parent_sku = p_parent_sku
+      AND c.estado = 'ACTIVO'
+      AND p_fecha_demanda >= c.fecha_inicio
+      AND (c.fecha_fin IS NULL OR p_fecha_demanda < c.fecha_fin)
+    GROUP BY c.bom_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 6. VISTAS DE CONSULTA PARA EL AGENTE IA Y CONTROL DE INGENIERÍA
+
+-- Vista 1: Versiones BOM actualmente vigentes
+CREATE OR REPLACE VIEW vw_bom_vigentes_actuales AS
+SELECT
+    c.bom_id,
+    c.parent_sku,
+    a.descripcion AS descripcion_padre,
+    a.tipo_item,
+    c.version_codigo,
+    c.cantidad_base,
+    c.uom_id,
+    c.fecha_inicio,
+    c.fecha_fin,
+    COUNT(d.linea_id) AS num_componentes
+FROM bom_cabecera c
+JOIN articulos a ON c.parent_sku = a.sku
+LEFT JOIN bom_detalle d ON c.bom_id = d.bom_id
+WHERE c.estado = 'ACTIVO'
+  AND CURRENT_TIMESTAMP >= c.fecha_inicio
+  AND (c.fecha_fin IS NULL OR CURRENT_TIMESTAMP < c.fecha_fin)
+GROUP BY c.bom_id, a.descripcion, a.tipo_item
+ORDER BY c.parent_sku;
+
+-- Vista 2: Historial completo de revisiones de ingeniería por producto
+CREATE OR REPLACE VIEW vw_historial_versiones_bom AS
+SELECT
+    c.bom_id,
+    c.parent_sku,
+    a.descripcion AS descripcion_padre,
+    c.version_codigo,
+    c.estado,
+    c.fecha_inicio,
+    c.fecha_fin,
+    c.usuario_creacion,
+    c.usuario_aprobacion,
+    c.fecha_aprobacion,
+    c.version_concurrencia,
+    COUNT(d.linea_id) AS total_componentes
+FROM bom_cabecera c
+JOIN articulos a ON c.parent_sku = a.sku
+LEFT JOIN bom_detalle d ON c.bom_id = d.bom_id
+GROUP BY c.bom_id, a.descripcion
+ORDER BY c.parent_sku, c.created_at DESC;
+
+-- Vista 3: Borradores pendientes de aprobación (con alerta si están vacíos)
+CREATE OR REPLACE VIEW vw_borradores_pendientes_bom AS
+SELECT
+    c.bom_id,
+    c.parent_sku,
+    a.descripcion AS descripcion_padre,
+    c.version_codigo,
+    c.usuario_creacion,
+    c.created_at,
+    COUNT(d.linea_id) AS total_componentes,
+    CASE
+        WHEN COUNT(d.linea_id) = 0 THEN 'SIN_COMPONENTES'
+        ELSE 'LISTO_PARA_APROBACION'
+    END AS estado_revision
+FROM bom_cabecera c
+JOIN articulos a ON c.parent_sku = a.sku
+LEFT JOIN bom_detalle d ON c.bom_id = d.bom_id
+WHERE c.estado = 'BORRADOR'
+GROUP BY c.bom_id, a.descripcion
+ORDER BY c.created_at DESC;
