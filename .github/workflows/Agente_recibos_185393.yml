@@ -3,7 +3,9 @@ name: Agente - Validacion de recepcion de compras (185393)
 on:
   workflow_dispatch:
   workflow_call:
-
+  push:
+    branches:
+      - "feature/185393"
 jobs:
   agente:
     runs-on: ubuntu-latest
