@@ -86,3 +86,144 @@ CREATE INDEX IF NOT EXISTS idx_bom_detalle_cabecera
 
 CREATE INDEX IF NOT EXISTS idx_bom_detalle_componente
     ON bom_detalle (component_sku);
+
+-- 4. TRIGGERS DE INTEGRIDAD, CICLO DE VIDA E INMUTABILIDAD
+
+-- 4.1 Validación de cabecera BOM apoyada en el catálogo maestro (Issue 1)
+CREATE OR REPLACE FUNCTION trg_validar_cabecera_bom()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_uom_base VARCHAR(10);
+BEGIN
+    -- Delega validación de existencia, estado activo y prohibición de MP al Issue 1
+    PERFORM fn_validar_sku_padre(NEW.parent_sku);
+
+    -- Verifica coherencia con la UOM base del artículo padre
+    SELECT uom_base_id INTO v_uom_base
+    FROM articulos
+    WHERE sku = NEW.parent_sku;
+
+    IF NEW.uom_id <> v_uom_base THEN
+        RAISE EXCEPTION 'Error RN-02: La UOM de la cabecera (%) debe coincidir con la UOM base del artículo padre % (%).',
+            NEW.uom_id, NEW.parent_sku, v_uom_base;
+    END IF;
+
+    IF TG_OP = 'UPDATE' THEN
+        -- Impide alterar parent_sku o versión de una cabecera que ya dejó de ser BORRADOR
+        IF OLD.estado <> 'BORRADOR' AND (
+            NEW.parent_sku <> OLD.parent_sku OR
+            NEW.version_codigo <> OLD.version_codigo OR
+            NEW.cantidad_base <> OLD.cantidad_base OR
+            NEW.uom_id <> OLD.uom_id
+        ) THEN
+            RAISE EXCEPTION 'Error RN-14: No se pueden alterar atributos estructurales de la BOM % en estado %. Clone hacia un nuevo BORRADOR.',
+                OLD.bom_id, OLD.estado;
+        END IF;
+
+        NEW.updated_at := CURRENT_TIMESTAMP;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_check_cabecera_bom ON bom_cabecera;
+CREATE TRIGGER trg_check_cabecera_bom
+BEFORE INSERT OR UPDATE ON bom_cabecera
+FOR EACH ROW EXECUTE FUNCTION trg_validar_cabecera_bom();
+
+-- 4.2 Máquina de estados estricta del ciclo de vida (RN05 / RN-07)
+CREATE OR REPLACE FUNCTION trg_validar_transicion_estados_bom()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF OLD.estado = NEW.estado THEN
+        RETURN NEW;
+    END IF;
+
+    IF OLD.estado = 'OBSOLETO' THEN
+        RAISE EXCEPTION 'Error RN-07: El estado OBSOLETO es terminal. No se permiten cambios posteriores sobre la BOM %.', OLD.bom_id;
+    END IF;
+
+    IF OLD.estado = 'BORRADOR' AND NEW.estado <> 'ACTIVO' THEN
+        RAISE EXCEPTION 'Error RN-07: Un BORRADOR solo puede transicionar directamente a ACTIVO (intentado: %).', NEW.estado;
+    END IF;
+
+    IF OLD.estado = 'ACTIVO' AND NEW.estado NOT IN ('INACTIVO', 'OBSOLETO') THEN
+        RAISE EXCEPTION 'Error RN-07: Una versión ACTIVA solo puede pasar a INACTIVO u OBSOLETO (intentado: %).', NEW.estado;
+    END IF;
+
+    IF OLD.estado = 'INACTIVO' AND NEW.estado NOT IN ('ACTIVO', 'OBSOLETO') THEN
+        RAISE EXCEPTION 'Error RN-07: Una versión INACTIVA solo puede pasar a ACTIVO u OBSOLETO (intentado: %).', NEW.estado;
+    END IF;
+
+    -- Regla RN-01: No se puede activar una BOM sin al menos un componente
+    IF NEW.estado = 'ACTIVO' THEN
+        IF NOT EXISTS (SELECT 1 FROM bom_detalle WHERE bom_id = NEW.bom_id) THEN
+            RAISE EXCEPTION 'Error RN-01: No es posible activar la BOM % sin al menos un componente registrado en bom_detalle.', NEW.bom_id;
+        END IF;
+    END IF;
+
+    NEW.version_concurrencia := OLD.version_concurrencia + 1;
+    NEW.updated_at := CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_check_transicion_estado_bom ON bom_cabecera;
+CREATE TRIGGER trg_check_transicion_estado_bom
+BEFORE UPDATE OF estado ON bom_cabecera
+FOR EACH ROW EXECUTE FUNCTION trg_validar_transicion_estados_bom();
+
+-- 4.3 Validación de líneas de detalle, inmutabilidad y reglas de dominio (Issue 1 + Issue 2)
+CREATE OR REPLACE FUNCTION trg_validar_detalle_bom()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_bom_id BIGINT;
+    v_parent_sku VARCHAR(50);
+    v_estado VARCHAR(15);
+    v_uom_base_comp VARCHAR(10);
+BEGIN
+    v_bom_id := CASE WHEN TG_OP = 'DELETE' THEN OLD.bom_id ELSE NEW.bom_id END;
+
+    SELECT parent_sku, estado
+    INTO v_parent_sku, v_estado
+    FROM bom_cabecera
+    WHERE bom_id = v_bom_id;
+
+    -- RN-14: Solo se permiten cambios sobre líneas cuya cabecera esté en BORRADOR
+    IF v_estado <> 'BORRADOR' THEN
+        RAISE EXCEPTION 'Error RN-14: La BOM % se encuentra en estado % (inmutable). Clone a una nueva versión BORRADOR para modificar componentes.',
+            v_bom_id, v_estado;
+    END IF;
+
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
+
+    -- Prevención básica de autoreferencia directa (el grafo multinivel DAG se complementa en Issue 3)
+    IF v_parent_sku = NEW.component_sku THEN
+        RAISE EXCEPTION 'Error RN-13: Autoreferencia directa prohibida. El artículo % no puede ser componente de sí mismo.', NEW.component_sku;
+    END IF;
+
+    -- Delega validación de existencia, estado activo, cantidad > 0 y discreción al Issue 1
+    PERFORM fn_validar_cantidad_articulo(NEW.component_sku, NEW.cantidad);
+
+    -- Delega validación de compatibilidad dimensional / conversión UOM al Issue 1
+    SELECT uom_base_id INTO v_uom_base_comp
+    FROM articulos
+    WHERE sku = NEW.component_sku;
+
+    PERFORM fn_convertir_uom(NEW.cantidad, NEW.uom_id, v_uom_base_comp, NEW.component_sku);
+
+    IF TG_OP = 'UPDATE' THEN
+        NEW.updated_at := CURRENT_TIMESTAMP;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_check_detalle_bom ON bom_detalle;
+CREATE TRIGGER trg_check_detalle_bom
+BEFORE INSERT OR UPDATE OR DELETE ON bom_detalle
+FOR EACH ROW EXECUTE FUNCTION trg_validar_detalle_bom();
