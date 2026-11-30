@@ -55,13 +55,3 @@ El Maestro de Artículos (`Item_Master`) es el núcleo de datos del ERP/MRP de T
 * **RN-06 (Bloqueo Operativo por Estado):** Solo los artículos en estado `ACTIVE` pueden participar en nuevas órdenes de compra, órdenes de producción y movimientos de salida/entrada de almacén.
 * **RN-07 (Control de Concurrencia Optimista):** Toda actualización sobre `Item_Master` debe validar que el `RowVersion` enviado coincida con el almacenado, incrementándolo en `+1` tras confirmar la transacción.
 * **RN-08 (Auditoría Obligatoria):** Todo cambio en `LifecycleStatus`, `StandardCost`, `ListPrice`, `BaseUoMID` o `SafetyStock` debe generar un registro inmutable en `Item_Master_Audit_Log` con usuario, fecha (`TIMESTAMPTZ`), valor anterior y valor nuevo.
-
----
-
-## 5. Artefactos Relacionados en el Repositorio
-* **Eventos ISA-95:** `item_master_events_182239.json`
-* **Revisión de Esquema SQL:** `feedback_182239.md`
-* **Diagrama BPMN (*To-Be*):** `BPMN_Item_Master_Data-182239.mmd`
-* **Diagrama de Casos de Uso:** `Caso_de_Uso-182239.mmd`
-* **Definición de KPIs:** `KPIs_Item_Master_Data-182239.md`
-* **Requisitos para IA y Bases de Datos:** `Requisitos_AI-182239.md`
