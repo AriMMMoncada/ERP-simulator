@@ -1,105 +1,89 @@
 name: ERP Agente Recepcion Compras - 185393
-
 on:
   workflow_dispatch:
     inputs:
       cantidad_recibida:
-        description: "Cantidad recibida del articulo A001 en la orden OC-001"
-        required: true
-        default: "103"
+        description: 'Cantidad simulada (vacio = cantidad original del JSON)'
+        required: false
+        type: string
+        default: ''
   push:
-    branches:
-      - "feature/185393"
     paths:
-      - "agentes/recepcion_compras_185393/**"
-      - ".github/workflows/pruebas-agente-185393.yml"
+      - 'Recibos_y_entregas/**'
+      - '**/eventos.json'
+      - '.github/workflows/Agente_recibos_185393.yml'
   pull_request:
     paths:
-      - "agentes/recepcion_compras_185393/**"
-
+      - 'Recibos_y_entregas/**'
+      - '**/eventos.json'
+      - '.github/workflows/Agente_recibos_185393.yml'
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
     defaults:
       run:
         shell: bash
-        working-directory: agentes/recepcion_compras_185393
-
     services:
       neo4j:
         image: neo4j:5.26-community
         env:
           NEO4J_AUTH: neo4j/password
         ports:
-          - 7474:7474
           - 7687:7687
-
     env:
-      CANTIDAD_RECIBIDA: ${{ github.event.inputs.cantidad_recibida || '103' }}
       NEO4J_HOST: localhost
-      NEO4J_PORT: 7687
+      NEO4J_PORT: '7687'
       NEO4J_USER: neo4j
       NEO4J_PASSWORD: password
-
+      CANTIDAD_RECIBIDA: ${{ inputs.cantidad_recibida || '' }}
+      AGENTE: Recibos_y_entregas/Agente_recibos_185393.py
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          fetch-depth: 0
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
+          python-version: '3.12'
+      - name: Localizar eventos.json
+        run: |
+          test -f "$AGENTE"
+          if [[ -f Recibos_y_entregas/eventos.json ]]; then
+            archivo=Recibos_y_entregas/eventos.json
+          elif [[ -f eventos.json ]]; then
+            archivo=eventos.json
+          else
+            mapfile -t archivos < <(git ls-files | grep -E '(^|/)eventos\.json$' || true)
+            if [[ ${#archivos[@]} -ne 1 ]]; then
+              echo 'No se encontro un eventos.json unico'; exit 1
+            fi
+            archivo="${archivos[0]}"
+          fi
+          echo "EVENTOS_JSON=$GITHUB_WORKSPACE/$archivo" >> "$GITHUB_ENV"
+          echo "JSON seleccionado: $archivo"
       - name: Install Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install neo4j pytest
-
-      - name: Show Docker Services
-        run: |
-          docker ps -a
-
-      - name: Test Ports
-        run: |
-          nc -zv localhost 7687 || true
-
+        run: python -m pip install 'neo4j>=5.26,<6' pytest
       - name: Wait For Neo4j
-        run: |
-          python agente_recepcion.py esperar
-
-      - name: Load Graph In Neo4j
-        run: |
-          python agente_recepcion.py cargar
-
+        run: python "$AGENTE" esperar
+      - name: Load Events In Neo4j
+        run: python "$AGENTE" cargar
       - name: Run Agent Against Neo4j
-        run: |
-          python agente_recepcion.py demo | tee evidencia.txt
-
-      - name: Run Unit Tests
-        run: |
-          pytest -vv agente_recepcion.py | tee -a evidencia.txt
-
+        run: python "$AGENTE" demo | tee evidencia.txt
+      - name: Run Tests
+        run: python -m pytest -vv "$AGENTE" | tee -a evidencia.txt
       - name: Execution Summary
         if: always()
         run: |
-          echo "## Agente de validacion de recepcion de compras" >> $GITHUB_STEP_SUMMARY
-          echo "Autor: David Torres Almendarez - Matricula 185393" >> $GITHUB_STEP_SUMMARY
-          echo "Cantidad recibida probada: $CANTIDAD_RECIBIDA" >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          cat evidencia.txt >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-
+          echo '## Agente de recepcion de compras - 185393' >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f evidencia.txt ]]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat evidencia.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload Evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: evidencia-agente-185393
-          path: agentes/recepcion_compras_185393/evidencia.txt
-
-      - name: Contributor Stats
-        run: |
-          git shortlog -s -n --all
+          path: evidencia.txt
+          if-no-files-found: warn
