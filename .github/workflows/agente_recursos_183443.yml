@@ -7,6 +7,10 @@ on:
     paths:
       - "Recursos/183443-ReCap/**"
       - ".github/workflows/agente_recursos_183443.yml"
+  pull_request:
+    paths:
+      - "Recursos/183443-ReCap/**"
+      - ".github/workflows/agente_recursos_183443.yml"
 
 jobs:
   pruebas:

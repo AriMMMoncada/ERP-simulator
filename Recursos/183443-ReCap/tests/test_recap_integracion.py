@@ -1,18 +1,23 @@
 """4.2 Integración: repite eventos_ejemplo.json con PostgreSQL, Neo4j y MongoDB reales.
 
 Reinicia los datos de ReCap (esquema recap, nodos de ReCap y base recap de MongoDB).
-Si las bases no responden, las pruebas se omiten en lugar de fallar.
+Si faltan las librerías de las bases de datos o las bases no responden, las pruebas se omiten.
 """
+import importlib.util
 import json
 import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+pytest.importorskip("psycopg2")
+pytest.importorskip("pymongo")
+pytest.importorskip("neo4j")
 
-from main import preparar_esquema, preparar_grafo  # noqa: E402
+CARPETA = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(CARPETA))
+
 from recap import config  # noqa: E402
 from recap.bitacora import Bitacora  # noqa: E402
 from recap.grafo import Grafo  # noqa: E402
@@ -20,7 +25,15 @@ from recap.procesador import Procesador  # noqa: E402
 from recap.repositorio import Repositorio  # noqa: E402
 from recap_fakes import crear_entorno  # noqa: E402
 
-RUTA_EVENTOS = Path(__file__).resolve().parents[1] / "eventos_ejemplo.json"
+RUTA_EVENTOS = CARPETA / "eventos_ejemplo.json"
+
+
+def _cargar_main():
+    """Carga main.py con un nombre propio para no chocar con otro módulo llamado main."""
+    spec = importlib.util.spec_from_file_location("recap_main", CARPETA / "main.py")
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
 
 
 def _conectar():
@@ -49,8 +62,9 @@ def entorno():
     except Exception as error:
         pytest.skip(f"Bases de datos no disponibles: {error}")
     try:
-        preparar_esquema(repo)
-        preparar_grafo(repo, grafo)
+        principal = _cargar_main()
+        principal.preparar_esquema(repo)
+        principal.preparar_grafo(repo, grafo)
         bitacora.reiniciar()
         eventos = json.loads(RUTA_EVENTOS.read_text(encoding="utf-8"))
 
