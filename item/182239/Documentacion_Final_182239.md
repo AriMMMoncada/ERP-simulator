@@ -2,7 +2,7 @@
 
 * **Matrícula:** `182239`
 * **Rama:** `feature/182239`
-* **Proyecto:** Proyecto Integrador ERP Inteligente — TechAssembly S.A. (Planta San Luis Potosí)
+* **Proyecto:** Proyecto Integrador ERP Inteligente — TechAssembly S.A.
 * **Módulo:** Item Master Data (`Item_Master`)
 
 ---
