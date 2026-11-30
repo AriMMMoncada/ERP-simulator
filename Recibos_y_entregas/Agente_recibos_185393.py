@@ -17,8 +17,8 @@ def ruta_eventos():
     return candidatos[0]
 
 
-def leer_eventos():
-    with ruta_eventos().open(encoding='utf-8-sig') as f:
+def leer_eventos(ruta=None):
+    with (Path(ruta) if ruta is not None else ruta_eventos()).open(encoding='utf-8-sig') as f:
         datos = json.load(f)
     return [dict(m, step_code=a['step_code'], line_id=l['line_id'], machine_id=q['machine_id'])
             for l in datos['isa_95_hierarchy']['manufacturing_lines']
@@ -77,8 +77,8 @@ def esperar():
     raise RuntimeError('Neo4j no disponible')
 
 
-def cargar():
-    eventos = leer_eventos()
+def cargar(ruta=None):
+    eventos = leer_eventos(ruta)
     contexto(eventos)
     filas = [dict(m, payload_json=json.dumps(m['payload'], ensure_ascii=False)) for m in eventos]
     with conectar() as driver:
@@ -91,6 +91,6 @@ def cargar():
     print(f'Eventos inbound cargados: {len(filas)}')
 
 
-def leer_grafo():
-    ids = [m['msg_id'] for m in leer_eventos()]
+def leer_grafo(ruta=None):
+    ids = [m['msg_id'] for m in leer_eventos(ruta)]
     with conectar() as driver:
