@@ -3,8 +3,9 @@ from datetime import date
 import xml.etree.ElementTree as ET
 from difflib import SequenceMatcher
 
+
 class LiquiGuardAgent:
-    def __init__(self, saldo_caja: Decimal, umbral_similitud: float = 0.75):
+    def __init__(self, saldo_caja: Decimal, umbral_similitud: float = 0.70):
         self.saldo_caja = Decimal(str(saldo_caja))
         self.umbral_similitud = umbral_similitud
 
@@ -24,7 +25,6 @@ class LiquiGuardAgent:
         return {"aprobado": True, "uuid": uuid, "total": total}
 
     def programar_pagos_ap(self, facturas_ap: list[dict]) -> dict:
-        # Prioriza facturas con descuento por pronto pago y luego por fecha de vencimiento
         ordenadas = sorted(
             facturas_ap,
             key=lambda x: (-x.get("descuento_pronto_pago", 0), x["fecha_vencimiento"])
@@ -75,6 +75,9 @@ class LiquiGuardAgent:
             score = SequenceMatcher(None, concepto_banco.lower(), texto_factura).ratio()
             if f["folio"].lower() in concepto_banco.lower():
                 score = max(score, 0.95)
+            if score > mejor_score:
+                mejor_score = score
+                mejor_match = f
 
         if mejor_match and mejor_score >= self.umbral_similitud:
             return {"conciliado": True, "folio": mejor_match["folio"], "confianza": round(mejor_score, 2)}
@@ -86,7 +89,7 @@ if __name__ == "__main__":
     print("=== EJECUCIÓN DEMO LIQUIGUARD AI (184838) ===")
     xml_demo = '<Comprobante UUID="A1B2-C3D4-184838" EstatusSAT="Vigente" SubTotal="10000.00" IVA="1600.00" Total="11600.00" />'
     print("1. Validación CFDI:", agente.validar_cfdi_xml(xml_demo))
-    
+
     pagos = agente.programar_pagos_ap([
         {"folio": "AP-01", "monto": "30000.00", "descuento_pronto_pago": 0.05, "fecha_vencimiento": date(2026, 12, 10)},
         {"folio": "AP-02", "monto": "25000.00", "descuento_pronto_pago": 0.00, "fecha_vencimiento": date(2026, 12, 5)},
