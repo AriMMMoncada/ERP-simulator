@@ -1,9 +1,3 @@
----
-
-#### Archivo 2: Código Fuente del Agente (Python + Cypher)
-Ruta exacta: `AR&AP/agente_treasury_shield_184997.py`
-
-```python
 import json
 import os
 from datetime import datetime, timezone
