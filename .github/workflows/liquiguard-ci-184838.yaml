@@ -21,7 +21,9 @@ jobs:
         run: pip install pytest
 
       - name: Ejecutar Demo de LiquiGuard AI
-        run: python AR\&AP/liquiguard_agent.py
+        run: python "AR&AP/liquiguard_agent.py"
 
       - name: Ejecutar Pruebas Unitarias (Pytest)
-        run: pytest -vv AR\&AP/test_liquiguard_184838.py
+        env:
+          PYTHONPATH: "AR&AP"
+        run: pytest -vv "AR&AP/test_liquiguard_184838.py"
