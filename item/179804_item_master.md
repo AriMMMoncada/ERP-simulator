@@ -1,4 +1,4 @@
-# Documentación Funcional ERP: Gestión del Item Master (Datos Maestros de Artículos)
+# Documentación Funcional ERP: Gestión del Item Master 
 
 **Matrícula:** 179804  
 **Materia:** Sistemas ERP  
