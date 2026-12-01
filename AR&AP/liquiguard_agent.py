@@ -73,9 +73,8 @@ class LiquiGuardAgent:
                 continue
             texto_factura = f"{f['cliente']} {f['folio']}".lower()
             score = SequenceMatcher(None, concepto_banco.lower(), texto_factura).ratio()
-            if score > mejor_score:
-                mejor_score = score
-                mejor_match = f
+            if f["folio"].lower() in concepto_banco.lower():
+                score = max(score, 0.95)
 
         if mejor_match and mejor_score >= self.umbral_similitud:
             return {"conciliado": True, "folio": mejor_match["folio"], "confianza": round(mejor_score, 2)}
