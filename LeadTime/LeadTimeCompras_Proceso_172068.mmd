@@ -1,0 +1,31 @@
+flowchart TD
+    subgraph MRP ["Subproceso 1: Cálculo Preventivo de Lead Time en MRP"]
+        A([Inicio: Necesidad Bruta en MRP]) --> B[Consultar Parámetros de Compra del SKU]
+        B --> C{"Validar Integridad (CHECK)<br/>¿Tiempos enteros >= 0?"}
+        C -- No --> D[Rechazar Captura y Lanzar Excepción]
+        D --> B
+        C -- Sí --> E["Calcular Lead Time Base:<br/>transit + receiving + inspection + storage"]
+        E --> F{"¿Material con<br/>Alta Variabilidad?"}
+        F -- Sí --> G[Sumar safety_lead_time]
+        F -- No --> H[safety_lead_time = 0]
+        G --> I[Obtener Lead Time Total Teórico]
+        H --> I
+        I --> J[Programar Orden de Compra en MRP]
+    end
+
+    subgraph VALIDACION ["Subproceso 2: Validación Cruzada Post-Entrega e IA"]
+        J --> K([Recepción, Calidad y Almacenamiento Real])
+        K --> L["Calcular Lead Time Real:<br/>Fecha Almacenamiento - Fecha OC"]
+        L --> M{"Agente IA: ¿Lead Time Real ><br/>Lead Time Teórico?"}
+        M -- No --> N[Registrar Cumplimiento en KPIs]
+        M -- Sí --> O{"¿Desviación recurrente<br/>en últimas entregas?"}
+        O -- No --> P[Registrar Incidencia Aislada]
+        O -- Sí --> Q[Agente IA: Sugerir ajuste de safety_lead_time]
+        Q --> R{"¿Comprador aprueba<br/>actualización?"}
+        R -- No --> N
+        R -- Sí --> S["Actualizar Parámetros y Guardar en<br/>Bitácora de Auditoría (Usuario, Fecha, Antes/Después)"]
+    end
+
+    N --> T([Fin: Datos Sincronizados en ERP])
+    P --> T
+    S --> T
