@@ -10,4 +10,4 @@ SELECT p.price_list_id,i.item_code,100,FALSE
 FROM erp.price_list p CROSS JOIN erp.item i
 WHERE p.list_code='BASE-182843'
 ON CONFLICT(price_list_id,item_code) DO NOTHING;
-CALL erp.sp_recalc_price_list_182843((SELECT price_list_id FROM erp.price_list WHERE list_code='BASE-182843'));
+CALL erp.sp_recalc_price_list((SELECT price_list_id FROM erp.price_list WHERE list_code='BASE-182843'));
