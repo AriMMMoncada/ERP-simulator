@@ -98,7 +98,7 @@ INSERT INTO erp.cost_layer(item_id,warehouse_id,qty_received,qty_remaining,unit_
 SELECT i.item_id,w.warehouse_id,10,10,7 FROM erp.item i CROSS JOIN erp.warehouse w
 WHERE i.item_code='FIFO-TEST' AND w.warehouse_code='WH-TEST';
 DO $$
-DECLARE v NUMERIC;
+DECLARE v BIGINT;
 BEGIN
  SELECT warehouse_id INTO v FROM erp.warehouse WHERE warehouse_code='WH-TEST';
  IF erp.fn_issue_cost('FIFO-TEST',v,15)<>85 THEN
