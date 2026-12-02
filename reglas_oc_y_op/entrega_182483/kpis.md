@@ -10,4 +10,4 @@
 
 Cuando el denominador es cero, reportar el indicador como no calculable y registrar la causa.
 
-[Volver al índice](../entrega_final_182483.md)
+[Volver a la documentación](../entrega_final_182483.md)

@@ -9,4 +9,4 @@
 | CU-05 · Liberar OP · Producción | Demanda y versión BOM vigentes. Ajustar el lote, validar y reservar cantidad y capacidad. | Faltante bloquea y evalúa reabastecimiento. Saturación requiere reprogramación o recurso alterno. | OP liberada con insumos y horario reservados. |
 | CU-06 · Cerrar OP · Producción/Finanzas | OP ejecutada y registros de consumos y horas disponibles. Registrar entrada y comparar costo real con estándar. | Diferencias de cantidades, consumos u horas mantienen el cierre pendiente. | Producto terminado en inventario y costo cerrado con trazabilidad. |
 
-[Volver al índice](../entrega_final_182483.md)
+[Volver a la documentación](../entrega_final_182483.md)

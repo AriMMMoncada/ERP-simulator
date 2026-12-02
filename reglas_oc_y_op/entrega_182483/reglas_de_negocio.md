@@ -19,4 +19,4 @@
 - Conciliar por proveedor, moneda, folio y partida de OC, material, unidad de medida, cantidad recibida aceptada y pendiente de facturar, precio unitario e importes aplicables. Una recepción parcial permite facturar solo la cantidad aceptada y aún no facturada. Validar duplicados por proveedor y folio de factura.
 - Costo real = suma de materiales consumidos valorizados, horas efectivas de mano de obra × tarifa y horas efectivas de máquina × tarifa. Registrar costo estándar para la cantidad terminada con la misma base de comparación. Después del cierre, cualquier ajuste se tramita con un movimiento autorizado y trazable.
 
-[Volver al índice](../entrega_final_182483.md)
+[Volver a la documentación](../entrega_final_182483.md)
