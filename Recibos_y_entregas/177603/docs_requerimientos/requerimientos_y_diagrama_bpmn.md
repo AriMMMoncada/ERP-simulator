@@ -1,12 +1,20 @@
 # Proyecto Simulador-ERP
 
 **Fecha:** 03/11/2026  
+**Actualización:** 01/12/2026
 **Materia:** Sistemas ERP  
 **Institución:** Universidad Politécnica de San Luis Potosí  
 **Carrera:** Ingeniería en Tecnologías de la Información  
 **Alumno:** Daniel Alejandro Venegas Rivera  
 **Matrícula:** 177603  
 **Docente:** Mtro. Jesús Alberto Revilla Silva  
+
+Documentación del módulo en esta carpeta:
+
+- Reglas de negocio y KPIs: [reglas_de_negocio.md](./reglas_de_negocio.md)
+- Casos de uso: [casos_de_uso.md](./casos_de_uso.md)
+- Relación con Inteligencia Artificial y Bases de Datos: [integracion_ia_bd.md](./integracion_ia_bd.md)
+- Evidencias y resultados esperados: [evidencias.md](./evidencias.md)
 
 ---
 
@@ -28,31 +36,43 @@
 
 #### 2. Descripción de las reglas de negocio que aplican
 
-* **Reglas para Recibos:**
-  * **a.** No se puede recibir mercancía si no existe una Orden de Compra previa aprobada.
-  * **b.** El sistema debe alertar si la cantidad recibida es mayor a la solicitada en la Orden de Compra (exceso de mercancía).
+La definición completa, con condición y efecto, está en [reglas_de_negocio.md](./reglas_de_negocio.md). Resumen:
 
-* **Reglas para Entregas:**
-  * **a. Stock insuficiente:** No se puede confirmar una entrega si el inventario actual es menor a la cantidad solicitada en el pedido.
-  * **b.** Una vez confirmada la entrega, el inventario se descuenta de forma inmediata y el registro ya no se puede modificar libremente (requiere cancelación o nota de crédito).
+* **Recibos**
+  * **RN-REC-01.** No se recibe mercancía sin una orden de compra previa aprobada.
+  * **RN-REC-02.** El proveedor de esa orden debe estar activo.
+  * **RN-REC-03.** La cantidad útil recibida, más lo ya recibido, no supera el tope de la orden de compra. El exceso no entra al stock.
+  * **RN-REC-04.** De la cantidad física, solo la útil aumenta el stock. Lo dañado y lo faltante quedan como incidencia.
+* **Entregas**
+  * **RN-ENT-01.** Solo se surte un pedido pagado o aprobado.
+  * **RN-ENT-02.** No se confirma la entrega si el stock actual es menor que la cantidad pedida.
+  * **RN-ENT-03.** Al confirmar, el stock se descuenta de inmediato.
+* **Integridad**
+  * **RN-INT-01.** Por producto, entradas útiles menos salidas confirmadas es igual al stock actual.
+  * **RN-INT-02.** Un registro cerrado no se modifica ni se borra. La corrección es una cancelación o una nota de crédito.
+  * **RN-INT-03.** Recibo y entrega son una sola transacción: si falla a la mitad, se revierte movimiento, stock y comprobante.
+  * **RN-INT-04.** Movimientos cerrados y stock se respaldan y se restauran sin romper el cuadre.
+  * **RN-INT-05.** Las cantidades no son negativas y todo movimiento está ligado a una orden existente.
 
 #### 3. Pruebas unitarias
 
-* **Prueba de actualización de stock por recepción:**  
-  Verificar que se sume correctamente la cantidad al stock actual.
-* **Prueba de validación de stock disponible:**  
-  Verificar si hay suficiente stock.
-* **Prueba de actualización de stock por entrega:**  
-  Verificar que se reste correctamente la cantidad del stock actual.
+* Validar proveedor activo, OC aprobada y tope acumulado por producto.
+* Comprobar que daño, faltante y excedente se registren como incidencias y no aumenten el stock disponible.
+* Verificar elegibilidad del pedido, stock suficiente y descuento por entrega.
+* Verificar el cuadre, la atomicidad ante fallos, la inmutabilidad de registros cerrados y la restauración de un respaldo.
 
 #### 4. Pruebas funcionales
 
 * **Flujo de Recepción Exitosa:**
   * **a.** Crear una Orden de Compra de 10 piezas del producto "Lápiz".
   * **b.** Ir al módulo de Recibos, seleccionar la Orden de Compra y registrar la recepción de las 10 piezas.
+* **Flujo de recepción con diferencias:** proveedor activo y OC aprobada; registrar unidades útiles, dañadas, faltantes y excedentes, verificando el tope y las incidencias.
+* **Flujo de rechazo de recibo:** intentar recibir contra un proveedor inactivo y verificar que no cambie el stock.
+* **Flujo de entrega elegible:** confirmar pedido pagado o aprobado con stock suficiente y verificar comprobante y descuento.
 
 * **Flujo de Bloqueo por Stock Insuficiente (Entrega):**
   * **a.** Intentar registrar una entrega de 50 piezas de un producto del cual solo hay 5 en inventario.
+* **Flujo de integridad:** provocar un error en la confirmación y verificar rollback completo; restaurar un respaldo y verificar el cuadre.
 
 #### 5. Integridad de los datos
 
@@ -62,40 +82,109 @@
 
 ---
 
-## Diagrama de Flujo (Mermaid)
+## Diagramas BPMN
+
+Estos diagramas representan el proceso operativo real, no el seguimiento semanal del grupo. Son BPMN esquemáticos expresados en Mermaid: los subgrafos representan carriles, los rombos compuertas y los nodos redondeados eventos de inicio/fin. Los documentos de casos de uso y sus flujos detallados están en [casos_de_uso.md](./casos_de_uso.md).
+
+### Recibo de mercancía
 
 ```mermaid
----
-config:
-  theme: mc
----
-graph TD
-    %% Definición de estilos visuales simulando BPMN
-    classDef startEvent fill:#d4edda,stroke:#28a745,stroke-width:2px,rx:20px,ry:20px;
-    classDef intermediateEvent fill:#fff3cd,stroke:#ffc107,stroke-width:2px,rx:20px,ry:20px;
-    classDef endEvent fill:#f8d7da,stroke:#dc3545,stroke-width:2px,rx:20px,ry:20px;
-    classDef activity fill:#fff9c4,stroke:#fbc02d,stroke-width:2px,rx:5px,ry:5px;
-    classDef gateway fill:#ffebee,stroke:#c62828,stroke-width:2px;
-    classDef dataObj fill:#fdfefe,stroke:#7f8c8d,stroke-dasharray: 2 2,stroke-width:1px;
+flowchart TD
+    inicio([Llegada de mercancía])
+    finRechazo([Recibo rechazado; stock sin cambios])
+    finRollback([Transacción revertida; stock sin cambios])
+    finOk([Recibo cerrado e inmutable])
 
-    %% Elementos del flujo
-    Start([Grupo de trabajo activo]):::startEvent
-    Timer([Viernes 6 PM]):::intermediateEvent
-    Task1[Verificar el estado del grupo de trabajo]:::activity
-    Gateway1{¿Grupo de<br/>trabajo<br/>continúa activo?}:::gateway
-    Task2[Enviar lista actual de asuntos]:::activity
-    End([Fin del proceso]):::endEvent
-    
-    Data[Lista de asuntos]:::dataObj
+    subgraph Almacen["Carril: Almacén"]
+        identificar[Identificar proveedor, OC y productos]
+        contar[Contar unidades físicas útiles y dañadas]
+        informar[Reportar faltantes y excedentes]
+    end
+    subgraph Compras["Carril: Compras"]
+        revisarOC[Revisar vigencia, estado y cantidades de la OC]
+        resolver[Resolver incidencia sin modificar el recibo cerrado]
+    end
+    subgraph ERP["Carril: ERP"]
+        validarOC{¿OC de compra aprobada?}
+        validarProveedor{¿Proveedor activo?}
+        validarTope{¿Hay saldo disponible en la OC?}
+        registrarIncidencias[Registrar daño, faltante y excedente]
+        aplicarTope[Limitar cantidad útil al saldo autorizado]
+        notificarCompras[Notificar excedente para resolución posterior]
+        confirmar[Guardar recibo, comprobante, movimiento y stock en una transacción]
+        transaccion{¿Transacción y cuadre correctos?}
+        cerrar[Cerrar recibo y registrar auditoría]
+    end
 
-    %% Conexiones del flujo de secuencia y asociaciones
-    Start --> Timer
-    Timer --> Task1
-    Task1 --> Gateway1
-    
-    Gateway1 -- Sí / Bucle --> Task2
-    Task2 -.->|Asociación de artefacto| Data
-    Task2 -->|Regreso al ciclo| Timer
-    
-    Gateway1 -- No --> End
+    inicio --> identificar --> revisarOC --> validarOC
+    validarOC -- No --> finRechazo
+    validarOC -- Sí --> validarProveedor
+    validarProveedor -- No --> finRechazo
+    validarProveedor -- Sí --> contar --> informar --> registrarIncidencias --> validarTope
+    validarTope -- Sí --> confirmar
+    validarTope -- No --> aplicarTope --> notificarCompras --> confirmar
+    confirmar --> transaccion
+    transaccion -- No --> finRollback
+    transaccion -- Sí --> cerrar --> finOk
+    finOk -. Excedente pendiente .-> resolver
+```
+
+### Entrega de mercancía
+
+```mermaid
+flowchart TD
+    inicio([Pedido listo para surtir])
+    finRechazo([Entrega rechazada; stock sin cambios])
+    finRollback([Transacción revertida; stock sin cambios])
+    finOk([Entrega cerrada e inmutable])
+
+    subgraph Almacen["Carril: Almacén"]
+        preparar[Recibir pedido y preparar productos]
+        entregar[Entregar mercancía y comprobante]
+        compensar[Solicitar cancelación o nota de crédito]
+    end
+    subgraph Finanzas["Carril: Finanzas"]
+        verificarPago[Verificar aprobación del pedido o pago]
+        autorizarPago{¿Pedido aprobado o pagado?}
+    end
+    subgraph ERP["Carril: ERP"]
+        consultarStock[Consultar stock disponible por producto]
+        validarStock{¿Stock suficiente para todas las líneas?}
+        confirmar[Guardar entrega, comprobante, movimiento y stock en una transacción]
+        transaccion{¿Transacción y cuadre correctos?}
+        cerrar[Cerrar entrega y registrar auditoría]
+        registrarCompensacion[Registrar movimiento compensatorio auditado]
+    end
+
+    inicio --> preparar --> verificarPago --> autorizarPago
+    autorizarPago -- No --> finRechazo
+    autorizarPago -- Sí --> consultarStock --> validarStock
+    validarStock -- No --> finRechazo
+    validarStock -- Sí --> confirmar --> transaccion
+    transaccion -- No --> finRollback
+    transaccion -- Sí --> cerrar --> entregar --> finOk
+    finOk -. Corrección autorizada .-> compensar --> registrarCompensacion
+```
+
+### Transacción y cuadre
+
+```mermaid
+flowchart TD
+    inicio([Inicia la confirmación])
+    validar[Validar orden, proveedor o pedido, cantidades y stock]
+    rechazo([Rechazo sin movimientos ni cambios de stock])
+    escribir[Escribir comprobante, incidencias, movimiento y saldo]
+    cuadre{¿Entradas útiles - salidas = stock actual?}
+    commit([Confirmar transacción y cerrar el registro])
+    rollback([Revertir todos los cambios])
+    respaldo[Ejecutar respaldo periódico de datos cerrados]
+    restaurar[Restaurar en entorno controlado y recalcular cuadre]
+    verificado([Restauración verificada])
+
+    inicio --> validar
+    validar -- Regla incumplida --> rechazo
+    validar -- Reglas cumplidas --> escribir --> cuadre
+    cuadre -- No --> rollback
+    cuadre -- Sí --> commit
+    respaldo -. Ciclo periódico independiente .-> restaurar --> verificado
 ```
