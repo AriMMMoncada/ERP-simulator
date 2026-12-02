@@ -56,7 +56,7 @@ Reúne las notas de auditoría, retroalimentación cruzada y hallazgos de integr
 * **[`team_feedback_182483.md`](./feedback_y_revisiones/team_feedback_182483.md):** Nota sobre componentes pendientes y su relación con `04_integridad_ordenes.md`.
 * **[`feedback183060.md`](./feedback_y_revisiones/feedback183060.md):** Observación inicial sobre la integración con el módulo de integridad transaccional.
 
-5. entrega_183060/
+### 5. [`entrega_183060/`]
 Documentación funcional, modelado y entregables finales del módulo MRP (Matrícula 183060):
 
 01_documentacion_funcional.md : Alcance, entidades de datos e integración con Bases de Datos e Inteligencia Artificial.
