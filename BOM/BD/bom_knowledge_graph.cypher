@@ -90,7 +90,7 @@ RETURN raiz.sku AS producto_raiz,
 ORDER BY nivel ASC, comp.sku ASC;
 
 
-// 5. CONSULTA WHERE-USED (IMPOSICIÓN ASCENDENTE POR DESABASTO - RF03 / RN-12)
+// 5. CONSULTA WHERE-USED (IMPLOSIÓN ASCENDENTE POR DESABASTO - RF03 / RN-12)
 // Dado un componente con desabasto ($sku_faltante), identifica qué subensambles
 // y productos terminados dependen directa o indirectamente de él.
 MATCH path = (comp:Articulo {sku: $sku_faltante})<-[rels:ENSAMBLA_CON*1..15]-(superior:Articulo)
