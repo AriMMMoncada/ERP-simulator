@@ -119,6 +119,9 @@ flowchart TD
     class D datos;
     class E,J alerta;
 ```
+
+---
+
 ## 2. Diagrama To-Be (Flujo Centralizado con ERP Inteligente)
 ```mermaid
 flowchart TD
@@ -209,6 +212,9 @@ flowchart TD
     class OK,EndOK ok;
 
 ```
+
+---
+
 # Casos de uso
 
 ## Casos de Uso — Gestión de Business Partners
@@ -276,6 +282,8 @@ A continuación se describen los cuatro casos de uso principales del módulo de 
 - **Flujos alternos / excepciones:**
   - Si un documento crítico está vencido o no es aprobado, se mantiene o activa la restricción operativa correspondiente hasta su regularización.
 
+---
+
 # Proceso MRP y Socios de Negocio (BPMN)
 
 Este diagrama representa el flujo de interacción entre los **Socios de Negocio**, el **Motor de MRP** y el **Planificador**, basado en la notación BPMN (*Business Process Model and Notation*).
@@ -310,6 +318,9 @@ graph TD
     class MRP mrp;
     class BPF bpf;
 ```
+
+---
+
 # JSON en ISA95
 
 ```json
