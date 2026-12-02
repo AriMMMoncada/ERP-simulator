@@ -1,0 +1,24 @@
+name: CI Pricing y Costing 182843
+on:
+  pull_request:
+    branches: [development]
+    paths:
+      - 'Inventario/*pricing_182843.sql'
+      - 'Inventario/*costing_182843.sql'
+      - 'Inventario/*seeds_pricing_182843.sql'
+      - 'Inventario/*queries_pricing_182843.sql'
+  workflow_dispatch:
+jobs:
+  package-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate deliverables
+        run: |
+          test -s Inventario/pricing_182843.sql
+          test -s Inventario/costing_182843.sql
+          test -s Inventario/seeds_pricing_182843.sql
+          test -s Inventario/queries_pricing_182843.sql
+          test -s Inventario/docs/182843/guia_integracion.md
+          echo "Entregables presentes."
+# El CI de PostgreSQL end-to-end se deja pendiente de que el equipo defina el schema canonico erp.
