@@ -17,7 +17,7 @@ CREATE INDEX IF NOT EXISTS ix_cost_layer_fifo_182843
 
 CREATE OR REPLACE FUNCTION erp.fn_receipt_cost_182843(
  p_item_code VARCHAR,p_warehouse_id BIGINT,p_qty NUMERIC,p_unit_cost NUMERIC
-) RETURNS NUMERIC(19,6) LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,erp AS $
+) RETURNS NUMERIC(19,6) LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,erp AS $$
 DECLARE v_item_id BIGINT; v_old_qty NUMERIC; v_old_avg NUMERIC; v_avg NUMERIC;
 BEGIN
  IF p_qty<=0 OR p_unit_cost<0 THEN RAISE EXCEPTION 'Cantidad/costo de entrada invalido'; END IF;
@@ -33,7 +33,7 @@ END $$;
 
 CREATE OR REPLACE FUNCTION erp.fn_issue_cost_182843(
  p_item_code VARCHAR,p_warehouse_id BIGINT,p_qty NUMERIC
-) RETURNS NUMERIC(19,6) LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,erp AS $
+) RETURNS NUMERIC(19,6) LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,erp AS $$
 DECLARE v_item_id BIGINT; v_wh_id BIGINT; v_method TEXT; v_avg NUMERIC; v_std NUMERIC;
  v_left NUMERIC:=p_qty; v_take NUMERIC; v_total NUMERIC:=0; r RECORD; v_unit NUMERIC;
 BEGIN
