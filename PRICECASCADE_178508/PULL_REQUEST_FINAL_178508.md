@@ -9,7 +9,7 @@ El agente utiliza Programación Lineal para proponer precios de venta y Enfriami
 
 Su finalidad es detectar inconsistencias de rentabilidad y generar recomendaciones que permitan mantener precios competitivos sin incumplir las políticas financieras.
 
-**Closes #NUMERO_DEL_ISSUE**
+**Closes [#393](https://github.com/jesusrevilla/ERP-simulator/issues/393)**
 
 ## 2. Actividades Realizadas
 
