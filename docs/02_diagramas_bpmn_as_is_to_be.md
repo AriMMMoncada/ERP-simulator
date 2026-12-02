@@ -41,3 +41,49 @@ flowchart TD
     class A,L inicioFin;
     class D datos;
     class E,J alerta;
+```
+## 2. Diagrama To-Be (Flujo Centralizado con ERP Inteligente)
+```mermaid
+flowchart TD
+    subgraph Solicitante ["Solicitante (Comercial / Compras / Business Partner)"]
+        A([Inicio: Solicitud de alta o actualización]) --> B[Captura estructurada en portal / módulo único del ERP]
+    end
+
+    subgraph IA_ERP ["ERP Inteligente + Agentes de IA"]
+        B --> C[Agente IA cruza datos contra el maestro central]
+        C --> D{¿Posible duplicado o inconsistencia?}
+        D -- Sí --> E[Alerta preventiva y solicitud de revisión/fusión]
+        E --> B
+        D -- No --> F[Validación automática de campos y vigencia documental]
+        F --> G{¿Documentación completa y vigente?}
+        G -- No --> H[Retención en estado Pendiente y notificación al solicitante]
+        H --> B
+        G -- Sí --> I[Agente IA consolida historial de pagos, entregas y calidad]
+        I --> J[Evalúa reglas de riesgo crediticio y desempeño]
+    end
+
+    subgraph Aprobacion ["Finanzas / Cumplimiento / Administración ERP"]
+        J --> K{¿Requiere escalamiento humano?}
+        K -- Sí --> L[Revisión y dictamen en expediente único]
+        L --> M{¿Aprobado?}
+        M -- No --> N[Bloqueo / Rechazo trazable con motivo registrado]
+        N --> Z([Fin: Solicitud rechazada])
+        M -- Sí --> O[Activar o actualizar expediente maestro único]
+        K -- No --> O
+    end
+
+    subgraph Maestro ["Repositorio Maestro Centralizado"]
+        O --> P[(Base de Datos Única de Business Partners)]
+        P --> Q[Disponibilidad inmediata para Ventas, Compras, Almacén y Finanzas]
+        Q --> R([Fin: Socio activo con trazabilidad y monitoreo continuo])
+    end
+
+    classDef inicioFin fill:#ecfdf5,stroke:#10b981,stroke-width:2px;
+    classDef ia fill:#eef2ff,stroke:#6366f1,stroke-width:2px;
+    classDef maestro fill:#f0fdfa,stroke:#14b8a6,stroke-width:2px;
+    classDef bloqueo fill:#fef2f2,stroke:#ef4444,stroke-width:1.5px;
+
+    class A,R inicioFin;
+    class C,F,I,J ia;
+    class P,Q maestro;
+    class N,Z bloqueo;
