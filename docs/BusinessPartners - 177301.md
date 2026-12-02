@@ -7,7 +7,7 @@
 
 ---
 
-## 1. Resumen y Alcance
+### 1. Resumen y Alcance
 
 El presente documento define los requerimientos funcionales, reglas operativas, indicadores de desempeño (KPIs), necesidades de base de datos y capacidades de agentes inteligentes para la **Gestión Integral de Business Partners** (clientes, proveedores y distribuidores) dentro del **ERP Inteligente**.
 
@@ -15,7 +15,7 @@ Su propósito es eliminar la fragmentación de información en hojas de cálculo
 
 ---
 
-## 2. Actores Involucrados
+### 2. Actores Involucrados
 
 - **Business Partner** (Cliente / Proveedor / Distribuidor)
 - **Ejecutivo Comercial / Comprador**
@@ -27,7 +27,7 @@ Su propósito es eliminar la fragmentación de información en hojas de cálculo
 
 ---
 
-## 3. Reglas de Negocio Definidas
+### 3. Reglas de Negocio Definidas
 
 - **RN-01 (Unicidad del Expediente):** Ningún Business Partner puede aprobarse ni pasar a estado *Activo* si coincide su identificador fiscal/legal o presenta alta similitud de razón social, contacto o dirección frente a registros existentes en el maestro centralizado sin que se resuelva previamente la posible duplicidad.
 - **RN-02 (Completitud y Vigencia Documental):** Un socio de negocio no puede operar como *Activo* si carece de documentación fiscal o legal obligatoria o si alguno de sus documentos requeridos se encuentra vencido.
@@ -37,7 +37,7 @@ Su propósito es eliminar la fragmentación de información en hojas de cálculo
 
 ---
 
-## 4. Indicadores de Desempeño (KPIs)
+### 4. Indicadores de Desempeño (KPIs)
 
 | KPI | Fórmula | Meta Inicial |
 | :--- | :--- | :--- |
@@ -49,7 +49,7 @@ Su propósito es eliminar la fragmentación de información en hojas de cálculo
 
 ---
 
-## 5. Relación con Inteligencia Artificial
+### 5. Relación con Inteligencia Artificial
 
 Los agentes inteligentes operan sobre el expediente maestro centralizado para apoyar las decisiones del negocio:
 
@@ -59,16 +59,16 @@ Los agentes inteligentes operan sobre el expediente maestro centralizado para ap
 
 ---
 
-## 6. Relación con Base de Datos
+### 6. Relación con Base de Datos
 
-### Entidades / Tablas principales
+#### Entidades / Tablas principales
 - `business_partner`: Identificador único, identificador fiscal/legal, razón social/nombre comercial, rol/tipo (*cliente*, *proveedor*, *distribuidor*) y estado del ciclo de vida.
 - `bp_contacto_direccion`: Contactos principales, correos/teléfonos y direcciones vinculadas al socio.
 - `bp_documento`: Documentos fiscales, legales y de calidad, fechas de emisión/vigencia y estado de validación.
 - `bp_condicion_comercial_credito`: Términos comerciales, límite de crédito, saldo utilizado, días de crédito y estatus crediticio.
 - `bp_historial_evento`: Bitácora unificada de pagos, incidencias de entrega/calidad, alertas de IA, cambios de estado y auditoría.
 
-### Consultas requeridas
+#### Consultas requeridas
 - Búsqueda de coincidencias o posibles duplicados por identificador fiscal, razón social o datos clave.
 - Consulta integral del expediente de un Business Partner (datos generales, documentos, crédito y métricas de desempeño).
 - Listado de socios con documentación vencida o próxima a vencer.
@@ -81,7 +81,7 @@ Esta seccion presenta el flujo fragmentado actual (**As-Is**) y el flujo central
 
 ---
 
-## 1. Diagrama As-Is (Flujo Fragmentado Actual)
+### 1. Diagrama As-Is (Flujo Fragmentado Actual)
 
 ```mermaid
 flowchart TD
@@ -122,7 +122,7 @@ flowchart TD
 
 ---
 
-## 2. Diagrama To-Be (Flujo Centralizado con ERP Inteligente)
+### 2. Diagrama To-Be (Flujo Centralizado con ERP Inteligente)
 ```mermaid
 flowchart TD
     subgraph Solicitante ["Solicitante (Comercial / Compras / Business Partner)"]
@@ -168,9 +168,9 @@ flowchart TD
     class P,Q maestro;
     class N,Z bloqueo;
 ```
-# Flujo de validacion-excepciones
+## Flujo de validacion-excepciones
 
-## Diagrama de Flujo — Validación, Consolidación y Manejo de Excepciones
+### Diagrama de Flujo — Validación, Consolidación y Manejo de Excepciones
 
 Este flujo detalla cómo el ERP Inteligente y los agentes de IA validan la información, consolidan el historial del socio y gestionan excepciones (duplicados, documentos incompletos/vencidos y alertas de riesgo).
 
@@ -215,15 +215,15 @@ flowchart TD
 
 ---
 
-# Casos de uso
+## Casos de uso
 
-## Casos de Uso — Gestión de Business Partners
+### Casos de Uso — Gestión de Business Partners
 
 A continuación se describen los cuatro casos de uso principales del módulo de Gestión de Business Partners en el ERP Inteligente.
 
 ---
 
-### CU-01: Alta Centralizada de Business Partner
+#### CU-01: Alta Centralizada de Business Partner
 
 - **Actor principal:** Ejecutivo Comercial / Comprador.
 - **Actores secundarios:** Agente Inteligente de Riesgo y Abastecimiento, Cumplimiento Legal / Calidad, Finanzas y Crédito.
@@ -240,7 +240,7 @@ A continuación se describen los cuatro casos de uso principales del módulo de 
 
 ---
 
-### CU-02: Consulta Integral del Expediente del Socio
+#### CU-02: Consulta Integral del Expediente del Socio
 
 - **Actor principal:** Ejecutivo Comercial, Comprador, Finanzas y Crédito, Almacén / Logística o Cumplimiento.
 - **Actor secundario:** Agente Inteligente de Riesgo y Abastecimiento.
@@ -254,7 +254,7 @@ A continuación se describen los cuatro casos de uso principales del módulo de 
 
 ---
 
-### CU-03: Evaluación de Riesgo Crediticio y de Desempeño
+#### CU-03: Evaluación de Riesgo Crediticio y de Desempeño
 
 - **Actor principal:** Finanzas y Crédito / Comprador.
 - **Actores secundarios:** Agente Inteligente de Riesgo y Abastecimiento, Almacén / Logística.
@@ -269,7 +269,7 @@ A continuación se describen los cuatro casos de uso principales del módulo de 
 
 ---
 
-### CU-04: Actualización Controlada de Datos y Vigencia Documental
+#### CU-04: Actualización Controlada de Datos y Vigencia Documental
 
 - **Actor principal:** Solicitante (Comercial / Compras / Business Partner) o Administrador del ERP.
 - **Actores secundarios:** Agente Inteligente de Riesgo y Abastecimiento, Cumplimiento Legal / Calidad, Finanzas y Crédito.
@@ -284,7 +284,7 @@ A continuación se describen los cuatro casos de uso principales del módulo de 
 
 ---
 
-# Proceso MRP y Socios de Negocio (BPMN)
+## Proceso MRP y Socios de Negocio (BPMN)
 
 Este diagrama representa el flujo de interacción entre los **Socios de Negocio**, el **Motor de MRP** y el **Planificador**, basado en la notación BPMN (*Business Process Model and Notation*).
 
@@ -321,7 +321,7 @@ graph TD
 
 ---
 
-# JSON en ISA95
+## JSON en ISA95
 
 ```json
 {
