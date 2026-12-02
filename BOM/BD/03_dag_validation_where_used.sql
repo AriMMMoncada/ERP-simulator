@@ -41,7 +41,7 @@ BEGIN
     WITH RECURSIVE exploracion_dag AS (
         SELECT
             bd.component_sku AS sku_actual,
-            ARRAY[v_parent_sku::TEXT, NEW.component_sku::TEXT, bd.component_sku::TEXT] AS ruta,
+            ARRAY[NEW.component_sku::TEXT, bd.component_sku::TEXT] AS ruta,
             1 AS profundidad
         FROM bom_detalle bd
         JOIN bom_cabecera bc ON bc.bom_id = bd.bom_id
@@ -66,7 +66,7 @@ BEGIN
         (
             SELECT string_agg(elem, ' -> ')
             FROM unnest(
-                (SELECT (ruta || v_parent_sku::TEXT)
+                (SELECT ARRAY[v_parent_sku::TEXT] || ruta
                  FROM exploracion_dag
                  WHERE sku_actual = v_parent_sku
                  LIMIT 1)
