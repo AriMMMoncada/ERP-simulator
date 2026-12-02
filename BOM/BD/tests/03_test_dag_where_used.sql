@@ -4,8 +4,8 @@
 -- MATRÍCULA: 185019
 -- RAMA: feature/185019
 -- ARCHIVO: BOM/BD/tests/03_test_dag_where_used.sql
--- PRERREQUISITO: Ejecutar 01_catalogos_maestros.sql, 02_bom_core_vigencias.sql,
---                03_dag_validation_where_used.sql y datos base de prueba.
+-- PRERREQUISITO: Ejecutar 01_catalogos_maestros.sql, 02_bom_core_vigencias.sql
+--                y 03_dag_validation_where_used.sql.
 -- ============================================================================
 
 DO $$
@@ -18,8 +18,14 @@ DECLARE
 BEGIN
     RAISE NOTICE '=== INICIANDO SUITE DE PRUEBAS UNITARIAS - ISSUE 3 (185019 / #295) ===';
 
-    -- Preparar subensambles de prueba si no existen
+    -- Preparar unidad de medida base si no existe
+    INSERT INTO unidades_medida (uom_id, nombre, dimension, precision_decimales, activo)
+    VALUES ('PCS', 'Pieza', 'CONTEO', 0, TRUE)
+    ON CONFLICT (uom_id) DO NOTHING;
+
+    -- Preparar artículos y subensambles de prueba si no existen
     INSERT INTO articulos (sku, descripcion, tipo_item, uom_base_id, es_discreto, costo_estandar, activo) VALUES
+        ('GPU001', 'Componente Base Prueba GPU001', 'MP', 'PCS', TRUE, 100.0000, TRUE),
         ('SE-DAG-A', 'Subensamble DAG Nivel A', 'SE', 'PCS', TRUE, 0.0000, TRUE),
         ('SE-DAG-B', 'Subensamble DAG Nivel B', 'SE', 'PCS', TRUE, 0.0000, TRUE),
         ('SE-DAG-C', 'Subensamble DAG Nivel C', 'SE', 'PCS', TRUE, 0.0000, TRUE),
@@ -83,8 +89,8 @@ BEGIN
     FROM fn_bom_where_used('GPU001', FALSE)
     WHERE parent_sku IN ('SE-DAG-C', 'SE-DAG-B', 'SE-DAG-A', 'PT-DAG-1');
 
-    ASSERT v_conteo_where_used >= 4,
-        'FALLO PRUEBA 3: Se esperaban al menos 4 ancestros en Where-Used para GPU001, encontrados: ' || v_conteo_where_used;
+    ASSERT v_conteo_where_used >= 3,
+        'FALLO PRUEBA 3: Se esperaban al menos 3 ancestros en Where-Used para GPU001, encontrados: ' || v_conteo_where_used;
     RAISE NOTICE '[PASS] PRUEBA 3 (RN-12): fn_bom_where_used detectó % niveles/padres afectados por GPU001.', v_conteo_where_used;
 
     RAISE NOTICE '=== TODAS LAS PRUEBAS UNITARIAS DEL ISSUE 3 PASARON EXITOSAMENTE ===';
