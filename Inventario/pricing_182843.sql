@@ -60,7 +60,7 @@ CREATE TRIGGER trg_price_list_cycle_182843
 BEFORE INSERT OR UPDATE OF base_list_id ON erp.price_list
 FOR EACH ROW EXECUTE FUNCTION erp.fn_validate_price_list_cycle_182843();
 
-CREATE OR REPLACE PROCEDURE erp.sp_recalc_price_list_182843(p_price_list_id BIGINT)
+CREATE OR REPLACE PROCEDURE erp.sp_recalc_price_list(p_price_list_id BIGINT)
 LANGUAGE plpgsql AS $$
 DECLARE r RECORD; v_base_id BIGINT; v_factor NUMERIC;
 BEGIN
@@ -104,7 +104,7 @@ CREATE OR REPLACE FUNCTION erp.fn_price_cascade_after_change_182843()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
 BEGIN
  IF pg_trigger_depth()>1 THEN RETURN NEW; END IF;
- CALL erp.sp_recalc_price_list_182843(NEW.price_list_id);
+ CALL erp.sp_recalc_price_list(NEW.price_list_id);
  RETURN NEW;
 END $$;
 DROP TRIGGER IF EXISTS trg_item_price_cascade_182843 ON erp.item_price;
@@ -115,7 +115,7 @@ FOR EACH ROW EXECUTE FUNCTION erp.fn_price_cascade_after_change_182843();
 CREATE OR REPLACE FUNCTION erp.fn_price_factor_cascade_182843()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
 BEGIN
- CALL erp.sp_recalc_price_list_182843(NEW.price_list_id);
+ CALL erp.sp_recalc_price_list(NEW.price_list_id);
  RETURN NEW;
 END $$;
 DROP TRIGGER IF EXISTS trg_price_factor_cascade_182843 ON erp.price_list;
