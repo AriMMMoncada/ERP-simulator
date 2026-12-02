@@ -75,7 +75,7 @@ Los agentes inteligentes operan sobre el expediente maestro centralizado para ap
 - Identificación de socios con riesgo crediticio, cartera vencida o desempeño por debajo del umbral esperado.
 
 
-# Diagramas de Proceso BPMN — As-Is y To-Be (Business Partners)
+## Diagramas de Proceso BPMN — As-Is y To-Be (Business Partners)
 
 Esta seccion presenta el flujo fragmentado actual (**As-Is**) y el flujo centralizado objetivo (**To-Be**) para la gestión de Business Partners en el ERP Inteligente.
 
