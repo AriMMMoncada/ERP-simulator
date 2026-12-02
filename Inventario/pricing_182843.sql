@@ -62,14 +62,29 @@ FOR EACH ROW EXECUTE FUNCTION erp.fn_validate_price_list_cycle_182843();
 
 CREATE OR REPLACE PROCEDURE erp.sp_recalc_price_list_182843(p_price_list_id BIGINT)
 LANGUAGE plpgsql AS $$
-DECLARE r RECORD;
+DECLARE r RECORD; v_base_id BIGINT; v_factor NUMERIC;
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM erp.price_list WHERE price_list_id=p_price_list_id) THEN
   RAISE EXCEPTION 'Lista de precios % no existe',p_price_list_id;
  END IF;
+
+ -- Primero recalcula la lista indicada desde su propia lista base (cuando exista).
+ SELECT base_list_id,factor INTO v_base_id,v_factor
+ FROM erp.price_list WHERE price_list_id=p_price_list_id;
+ IF v_base_id IS NOT NULL THEN
+  INSERT INTO erp.item_price(price_list_id,item_code,price,is_manual)
+  SELECT p_price_list_id,b.item_code,ROUND(b.price*v_factor,6),FALSE
+  FROM erp.item_price b WHERE b.price_list_id=v_base_id
+  ON CONFLICT(price_list_id,item_code) DO UPDATE
+   SET price=EXCLUDED.price,updated_at=CURRENT_TIMESTAMP
+   WHERE erp.item_price.is_manual=FALSE;
+ END IF;
+
+ -- Luego propaga los nuevos precios a todos los descendientes, nivel por nivel.
  FOR r IN
   WITH RECURSIVE descendants(id,base_id,factor,depth) AS (
-   SELECT price_list_id,base_list_id,factor,1 FROM erp.price_list WHERE base_list_id=p_price_list_id
+   SELECT price_list_id,base_list_id,factor,1
+   FROM erp.price_list WHERE base_list_id=p_price_list_id
    UNION ALL
    SELECT p.price_list_id,p.base_list_id,p.factor,d.depth+1
    FROM erp.price_list p JOIN descendants d ON p.base_list_id=d.id
