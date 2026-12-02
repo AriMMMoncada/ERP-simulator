@@ -165,10 +165,9 @@ flowchart TD
     class P,Q maestro;
     class N,Z bloqueo;
 ```
-## 3. Flujo de validacion-excepciones
+# Flujo de validacion-excepciones
 
-```markdown
-# Diagrama de Flujo — Validación, Consolidación y Manejo de Excepciones
+## Diagrama de Flujo — Validación, Consolidación y Manejo de Excepciones
 
 Este flujo detalla cómo el ERP Inteligente y los agentes de IA validan la información, consolidan el historial del socio y gestionan excepciones (duplicados, documentos incompletos/vencidos y alertas de riesgo).
 
@@ -210,16 +209,15 @@ flowchart TD
     class OK,EndOK ok;
 
 ```
-## 4. Casos de uso
+# Casos de uso
 
-```markdown
-# Casos de Uso — Gestión de Business Partners
+## Casos de Uso — Gestión de Business Partners
 
 A continuación se describen los cuatro casos de uso principales del módulo de Gestión de Business Partners en el ERP Inteligente.
 
 ---
 
-## CU-01: Alta Centralizada de Business Partner
+### CU-01: Alta Centralizada de Business Partner
 
 - **Actor principal:** Ejecutivo Comercial / Comprador.
 - **Actores secundarios:** Agente Inteligente de Riesgo y Abastecimiento, Cumplimiento Legal / Calidad, Finanzas y Crédito.
@@ -236,7 +234,7 @@ A continuación se describen los cuatro casos de uso principales del módulo de 
 
 ---
 
-## CU-02: Consulta Integral del Expediente del Socio
+### CU-02: Consulta Integral del Expediente del Socio
 
 - **Actor principal:** Ejecutivo Comercial, Comprador, Finanzas y Crédito, Almacén / Logística o Cumplimiento.
 - **Actor secundario:** Agente Inteligente de Riesgo y Abastecimiento.
@@ -250,7 +248,7 @@ A continuación se describen los cuatro casos de uso principales del módulo de 
 
 ---
 
-## CU-03: Evaluación de Riesgo Crediticio y de Desempeño
+### CU-03: Evaluación de Riesgo Crediticio y de Desempeño
 
 - **Actor principal:** Finanzas y Crédito / Comprador.
 - **Actores secundarios:** Agente Inteligente de Riesgo y Abastecimiento, Almacén / Logística.
@@ -265,7 +263,7 @@ A continuación se describen los cuatro casos de uso principales del módulo de 
 
 ---
 
-## CU-04: Actualización Controlada de Datos y Vigencia Documental
+### CU-04: Actualización Controlada de Datos y Vigencia Documental
 
 - **Actor principal:** Solicitante (Comercial / Compras / Business Partner) o Administrador del ERP.
 - **Actores secundarios:** Agente Inteligente de Riesgo y Abastecimiento, Cumplimiento Legal / Calidad, Finanzas y Crédito.
@@ -278,9 +276,7 @@ A continuación se describen los cuatro casos de uso principales del módulo de 
 - **Flujos alternos / excepciones:**
   - Si un documento crítico está vencido o no es aprobado, se mantiene o activa la restricción operativa correspondiente hasta su regularización.
 
-```
-
-## 5. Proceso MRP y Socios de Negocio (BPMN)
+# Proceso MRP y Socios de Negocio (BPMN)
 
 Este diagrama representa el flujo de interacción entre los **Socios de Negocio**, el **Motor de MRP** y el **Planificador**, basado en la notación BPMN (*Business Process Model and Notation*).
 
