@@ -1,3 +1,11 @@
+# Diagramas de Proceso BPMN — As-Is y To-Be (Business Partners)
+
+Este documento presenta el flujo fragmentado actual (**As-Is**) y el flujo centralizado objetivo (**To-Be**) para la gestión de Business Partners en el ERP Inteligente.
+
+---
+
+## 1. Diagrama As-Is (Flujo Fragmentado Actual)
+
 ```mermaid
 flowchart TD
     subgraph Solicitante ["Área Solicitante (Comercial / Compras / Otras Áreas)"]
@@ -33,4 +41,3 @@ flowchart TD
     class A,L inicioFin;
     class D datos;
     class E,J alerta;
-```
