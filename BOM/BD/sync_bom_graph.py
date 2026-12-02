@@ -17,8 +17,8 @@ SELECT
     cantidad_base,
     uom_id,
     estado,
-    fecha_inicio::text AS fecha_inicio,
-    fecha_fin::text AS fecha_fin
+    fecha_inicio,
+    fecha_fin
 FROM bom_cabecera;
 """
 
@@ -90,7 +90,15 @@ def fetch_postgres_data(pg_dsn: str):
             articulos = cur.fetchall()
 
             cur.execute(PG_QUERY_BOMS)
-            boms = cur.fetchall()
+            boms_raw = cur.fetchall()
+            boms = [
+                {
+                    **row,
+                    "fecha_inicio": row["fecha_inicio"].isoformat() if row["fecha_inicio"] else None,
+                    "fecha_fin": row["fecha_fin"].isoformat() if row["fecha_fin"] else None,
+                }
+                for row in boms_raw
+            ]
 
             cur.execute(PG_QUERY_LINEAS)
             lineas = cur.fetchall()
