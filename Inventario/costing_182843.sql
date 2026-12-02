@@ -16,25 +16,24 @@ CREATE INDEX IF NOT EXISTS ix_cost_layer_fifo_182843
  WHERE qty_remaining>0;
 
 CREATE OR REPLACE FUNCTION erp.fn_receipt_cost_182843(
- p_item_code VARCHAR,p_warehouse_code VARCHAR,p_qty NUMERIC,p_unit_cost NUMERIC
-) RETURNS NUMERIC(19,6) LANGUAGE plpgsql AS $$
-DECLARE v_item_id BIGINT; v_wh_id BIGINT; v_old_qty NUMERIC; v_old_avg NUMERIC; v_avg NUMERIC;
+ p_item_code VARCHAR,p_warehouse_id BIGINT,p_qty NUMERIC,p_unit_cost NUMERIC
+) RETURNS NUMERIC(19,6) LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,erp AS $
+DECLARE v_item_id BIGINT; v_old_qty NUMERIC; v_old_avg NUMERIC; v_avg NUMERIC;
 BEGIN
  IF p_qty<=0 OR p_unit_cost<0 THEN RAISE EXCEPTION 'Cantidad/costo de entrada invalido'; END IF;
  SELECT item_id,avg_cost INTO STRICT v_item_id,v_old_avg
  FROM erp.item WHERE item_code=p_item_code FOR UPDATE;
- SELECT warehouse_id INTO STRICT v_wh_id FROM erp.warehouse WHERE warehouse_code=p_warehouse_code;
  SELECT COALESCE(SUM(qty_remaining),0) INTO v_old_qty FROM erp.cost_layer WHERE item_id=v_item_id;
  INSERT INTO erp.cost_layer(item_id,warehouse_id,qty_received,qty_remaining,unit_cost)
- VALUES(v_item_id,v_wh_id,p_qty,p_qty,p_unit_cost);
+ VALUES(v_item_id,p_warehouse_id,p_qty,p_qty,p_unit_cost);
  v_avg:=ROUND((v_old_qty*v_old_avg+p_qty*p_unit_cost)/(v_old_qty+p_qty),6);
  UPDATE erp.item SET avg_cost=v_avg WHERE item_id=v_item_id;
  RETURN v_avg;
 END $$;
 
 CREATE OR REPLACE FUNCTION erp.fn_issue_cost_182843(
- p_item_code VARCHAR,p_warehouse_code VARCHAR,p_qty NUMERIC
-) RETURNS NUMERIC(19,6) LANGUAGE plpgsql AS $$
+ p_item_code VARCHAR,p_warehouse_id BIGINT,p_qty NUMERIC
+) RETURNS NUMERIC(19,6) LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,erp AS $
 DECLARE v_item_id BIGINT; v_wh_id BIGINT; v_method TEXT; v_avg NUMERIC; v_std NUMERIC;
  v_left NUMERIC:=p_qty; v_take NUMERIC; v_total NUMERIC:=0; r RECORD; v_unit NUMERIC;
 BEGIN
@@ -42,7 +41,7 @@ BEGIN
  SELECT item_id,costing_method,avg_cost,standard_cost
  INTO STRICT v_item_id,v_method,v_avg,v_std FROM erp.item
  WHERE item_code=p_item_code FOR UPDATE;
- SELECT warehouse_id INTO STRICT v_wh_id FROM erp.warehouse WHERE warehouse_code=p_warehouse_code;
+ v_wh_id:=p_warehouse_id;
  IF (SELECT COALESCE(SUM(qty_remaining),0) FROM erp.cost_layer
      WHERE item_id=v_item_id AND warehouse_id=v_wh_id)<p_qty THEN
   RAISE EXCEPTION 'Inventario insuficiente para %',p_item_code;
