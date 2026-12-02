@@ -1,3 +1,4 @@
+```mermaid
 flowchart TD
     subgraph Solicitante ["Área Solicitante (Comercial / Compras / Otras Áreas)"]
         A([Inicio: Solicitud de alta o actualización de Socio]) --> B[Envía datos y documentos por correo, chat o archivos locales]
@@ -32,3 +33,4 @@ flowchart TD
     class A,L inicioFin;
     class D datos;
     class E,J alerta;
+```
