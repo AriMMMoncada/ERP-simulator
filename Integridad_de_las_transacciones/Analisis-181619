@@ -1,4 +1,4 @@
-1. Análisis de Integridad de Transacciones
+1. Análisis de las Integridad de Transacciones
 
 La integridad de transacciones en el ERP/MRP actúa como el mecanismo dinámico encargada de garantizar que cada operación operativa (consumos de inventario, cierres de órdenes de trabajo, entradas por escáner o APIs) se ejecute de forma atómica, consistente, aislada y durable (ACID). Protege la coherencia del sistema frente a condiciones de carrera, fallos técnicos, duplicación de mensajes e interrupciones del servidor.
 
