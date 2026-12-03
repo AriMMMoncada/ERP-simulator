@@ -79,21 +79,8 @@ Las metas son propuestas. Hay que validarlas con Crédito, Cobranza y Finanzas a
 * Cómo interpretarlo: cuanto más saldo hay en los rangos altos, más difícil es cobrarlo. Es la base de la agenda de cobranza (RN-19) y del estado de cuenta (RN-23).
 * Información necesaria: saldo y fecha de vencimiento de cada factura abierta.
 
-## 3. Información que el ERP debe registrar para medir los KPIs
 
-Estos puntos son requisitos para el equipo de Bases de Datos. Describen qué información hace falta, no cómo guardarla.
-
-
-| Información necesaria                                                                     | Para qué KPI   | Situación actual                   |
-| ----------------------------------------------------------------------------------------- | -------------- | ---------------------------------- |
-| Fecha y hora en que se aplica cada cobro y quién lo aplicó                                | KPI-02         | No se guarda hoy                   |
-| Fecha y hora de cada retención, liberación y cancelación de pedidos, con usuario y motivo | KPI-03         | Por confirmar en la bitácora       |
-| Saldo de cada cliente a una fecha pasada, por ejemplo al inicio de cada mes               | KPI-04         | Hoy solo se conoce el saldo actual |
-| Forma en que las notas de crédito reducen el saldo de una factura                         | KPI-04, KPI-05 | Por definir                        |
-| Historial de gestiones de cobranza: fecha, contacto, resultado y promesa de pago          | Seguimiento    | No existe hoy                      |
-
-
-## 4. Uso de los KPIs por el agente
+## 3. Uso de los KPIs por el agente
 
 El agente puede vigilar estos valores y avisar a la persona responsable:
 
