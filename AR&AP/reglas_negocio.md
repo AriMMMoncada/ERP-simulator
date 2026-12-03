@@ -14,7 +14,7 @@ Tablas existentes que se usan: `clientes`, `condiciones_pago`, `pedidos_venta`, 
 
 Elementos nuevos que se proponen: estatus `R` (Retenido) en `pedidos_venta`, rol `credito` en `usuarios` y la tabla `gestiones_cobranza`.
 
-## 2. Supuestos (por confirmar)
+## 2. Supuestos
 
 
 | \#  | Supuesto                                                                                         | Impacto                                                                |
