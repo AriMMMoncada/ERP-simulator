@@ -7,6 +7,7 @@ on:
     paths:
       - "src/neo4j_179997.py"
       - ".github/workflows/179997_neo4j.yml"
+      - "tests/test_179997.py"
   workflow_dispatch:
     inputs:
       lead_code:
@@ -53,6 +54,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install pytest
+
+      - name: Run Unit Tests (pytest)
+        run: python -m pytest tests/test_179997.py -v
 
       - name: Run Agents Offline (sin base de datos)
         run: python src/neo4j_179997.py --offline
