@@ -2,11 +2,7 @@
 
 Matrícula: 182028
 
-Estos diagramas muestran paso a paso las decisiones del proceso. Cada uno indica las reglas de negocio (RN) de `reglas_negocio.md` que representa.
-
 ## 1. Revisión de crédito al capturar el pedido
-
-Reglas: RN-01, RN-02, RN-03, RN-06, RN-07 y RN-08.
 
 ```mermaid
 flowchart TD
@@ -32,15 +28,7 @@ flowchart TD
     O --> Z4([Fin: pedido cancelado])
 ```
 
-Cómo leerlo:
-
-* El pedido solo queda Abierto si el cliente está activo, no tiene facturas vencidas y no rebasa su límite.
-* En cualquier otro caso queda Retenido y solo Crédito decide si se libera o se cancela.
-* El agente nunca libera ni cancela: solo avisa cuando el pedido lleva demasiado tiempo detenido.
-
 ## 2. Revisión de crédito al facturar
-
-Regla: RN-04 y RN-05.
 
 ```mermaid
 flowchart TD
@@ -53,11 +41,6 @@ flowchart TD
     F --> G[Actualizar cantidad_facturada<br/>en las líneas del pedido]
     G --> Z2([Fin: factura emitida])
 ```
-
-Por qué se revisa otra vez:
-
-* Entre la captura del pedido y la factura pueden pasar días.
-* En ese tiempo el cliente pudo dejar vencer facturas o hacer otros pedidos.
 
 ## 3. Aplicación de un cobro a facturas
 
@@ -86,11 +69,6 @@ flowchart TD
     O --> P
 ```
 
-Puntos clave:
-
-* El agente propone, pero solo Cobranza confirma.
-* El bloqueo evita que dos usuarios apliquen el mismo cobro o la misma factura al mismo tiempo.
-* Si algo falla en las validaciones, no se guarda nada.
 
 ## 4. Seguimiento de cartera vencida
 
@@ -114,10 +92,4 @@ flowchart TD
     M --> H
     H --> Z([Fin del día])
 ```
-
-## Cómo usar estos diagramas
-
-* En GitHub: al subir este archivo a tu rama, los bloques `mermaid` se muestran como dibujos automáticamente.
-* Para exportar a imagen: pega cada bloque en https://mermaid.live y descarga el PNG.
-* Para tu entrega: conviene conservar el archivo `.md` y agregar los PNG en la carpeta `diagramas/`.
 
