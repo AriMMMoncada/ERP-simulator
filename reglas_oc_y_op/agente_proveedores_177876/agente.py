@@ -9,8 +9,9 @@ No crea ni modifica órdenes de compra, proveedores ni inventarios. Devuelve una
 recomendación explicable para aprobación humana, conforme al contrato de IA ERP.
 
 Entrada normalizada por candidato:
-    supplier_code, card_code, material_code, bp_type, active,
-    blocked_scopes, homologated, lead_time_days, moq, order_multiple.
+    supplier_code, card_code, mapping_confirmed, mapping_source,
+    material_code, bp_type, active, blocked_scopes, homologated,
+    lead_time_days, moq, order_multiple.
 
 Campos opcionales:
     unit_price, performance_score (0..100), available.
@@ -97,7 +98,7 @@ class SupplierAlternativeAgent:
                 required_quantity, moq, multiple
             )
             info_codes = [
-                "SUPPLIER_CODE_MATCHES_CARD_CODE",
+                "SUPPLIER_MAPPING_CONFIRMED",
                 "ACTIVE_SUPPLIER",
                 "PURCHASES_NOT_BLOCKED",
                 "HOMOLOGATION_CONFIRMED",
@@ -115,6 +116,7 @@ class SupplierAlternativeAgent:
                 {
                     "supplierCode": supplier_code,
                     "cardCode": candidate["card_code"],
+                    "mappingSource": candidate["mapping_source"],
                     "materialCode": material_code,
                     "leadTimeDays": lead_time,
                     "unitPrice": self._optional_price(candidate.get("unit_price")),
@@ -217,13 +219,22 @@ class SupplierAlternativeAgent:
             reasons.append("SUPPLIER_CODE_MISSING")
         if not isinstance(card_code, str) or not card_code.strip():
             reasons.append("BUSINESS_PARTNER_CARDCODE_MISSING")
-        if supplier_code and card_code and supplier_code != card_code:
-            reasons.append("SUPPLIER_CODE_CARDCODE_MISMATCH")
+
+        mapping_source = candidate.get("mapping_source")
+        if (
+            candidate.get("mapping_confirmed") is not True
+            or not isinstance(mapping_source, str)
+            or not mapping_source.strip()
+        ):
+            reasons.append("SUPPLIER_MAPPING_NOT_CONFIRMED")
 
         if candidate.get("material_code") != material_code:
             reasons.append("MATERIAL_NOT_COVERED")
 
-        if candidate.get("bp_type") != "V":
+        partner_type = candidate.get("bp_type")
+        if partner_type is None:
+            reasons.append("BUSINESS_PARTNER_TYPE_UNKNOWN")
+        elif partner_type != "V":
             reasons.append("BUSINESS_PARTNER_IS_NOT_VENDOR")
 
         if candidate.get("active") is not True:

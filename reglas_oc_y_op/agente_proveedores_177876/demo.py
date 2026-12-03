@@ -13,6 +13,8 @@ SUPPLIERS = [
     {
         "supplier_code": "BP-V-001",
         "card_code": "BP-V-001",
+        "mapping_confirmed": True,
+        "mapping_source": "SIMULATED_DEMO_FIXTURE",
         "material_code": "GPU001",
         "bp_type": "V",
         "active": True,
@@ -29,6 +31,8 @@ SUPPLIERS = [
     {
         "supplier_code": "BP-V-002",
         "card_code": "BP-V-002",
+        "mapping_confirmed": True,
+        "mapping_source": "SIMULATED_DEMO_FIXTURE",
         "material_code": "GPU001",
         "bp_type": "V",
         "active": True,
@@ -45,6 +49,8 @@ SUPPLIERS = [
     {
         "supplier_code": "BP-V-003",
         "card_code": "BP-V-003",
+        "mapping_confirmed": True,
+        "mapping_source": "SIMULATED_DEMO_FIXTURE",
         "material_code": "GPU001",
         "bp_type": "V",
         "active": True,

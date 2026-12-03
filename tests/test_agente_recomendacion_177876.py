@@ -17,6 +17,8 @@ def candidate(**overrides):
     data = {
         "supplier_code": "BP-V-001",
         "card_code": "BP-V-001",
+        "mapping_confirmed": True,
+        "mapping_source": "tests:fixture",
         "material_code": "GPU001",
         "bp_type": "V",
         "active": True,
@@ -72,13 +74,33 @@ def test_requires_explicit_homologation_and_purchase_block_status():
     assert "PURCHASE_BLOCK_STATUS_UNKNOWN" in result["rejectedSuppliers"][1]["reasonCodes"]
 
 
-def test_supplier_code_must_match_business_partner_card_code():
-    result = recommend([candidate(card_code="BP-V-OTHER")])
+def test_explicit_mapping_allows_different_supplier_and_card_codes():
+    result = recommend([
+        candidate(
+            supplier_code="SUP-ALT-009",
+            card_code="BP-V-009",
+        )
+    ])
+
+    assert result["status"] == "RECOMMENDED"
+    assert result["recommendedSupplierCode"] == "SUP-ALT-009"
+    assert result["alternatives"][0]["cardCode"] == "BP-V-009"
+    assert result["alternatives"][0]["mappingSource"] == "tests:fixture"
+
+
+def test_unconfirmed_supplier_mapping_is_rejected():
+    result = recommend([
+        candidate(
+            supplier_code="SUP-ALT-009",
+            card_code="BP-V-009",
+            mapping_confirmed=False,
+        )
+    ])
 
     assert result["status"] == "NO_ALTERNATIVE"
-    assert result["rejectedSuppliers"][0]["reasonCodes"] == [
-        "SUPPLIER_CODE_CARDCODE_MISMATCH"
-    ]
+    assert "SUPPLIER_MAPPING_NOT_CONFIRMED" in (
+        result["rejectedSuppliers"][0]["reasonCodes"]
+    )
 
 
 def test_material_must_be_covered_by_supplier_rule():

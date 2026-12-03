@@ -18,7 +18,7 @@ Evaluar proveedores alternativos para un material requerido cuando el proveedor 
 
 ## Reglas de elegibilidad
 
-1. `supplier_code` debe coincidir con el `CardCode` del proveedor enlazado.
+1. Debe existir un mapeo explícito y verificable entre `supplier_code` y `CardCode` mediante `supplier_business_partner_map`; los códigos pueden ser distintos.
 2. El socio debe ser proveedor (`bp_type = V`) y estar activo.
 3. No debe estar bloqueado para compras (`PURCHASES` o `ALL`).
 4. La homologación debe estar explícitamente confirmada. Si no hay dato vigente, se excluye la alternativa (fail closed).
@@ -49,9 +49,13 @@ Los campos de precio, desempeño y capacidad son opcionales porque no están tod
 
 La salida incluye `recommendationId`, `scenario`, `correlationId`, `reasonCodes`, datos usados, alternativa recomendada, descartes, `requiresHumanApproval` y `expiresAt`. El agente no crea OC ni modifica proveedores, compras o inventario.
 
-## Integración pendiente
+## Integración del MVP y pendientes productivos
 
-El catálogo de Business Partners disponible contiene tipo, estado activo y bloqueos, pero no un atributo explícito de homologación. El agente exige ese dato de una fuente autorizada antes de recomendar. La integración productiva deberá proporcionar el estado de homologación vigente, además del mapeo `supplier_code` ↔ `CardCode`.
+El MVP local integra PostgreSQL mediante `postgres_repository.py`. Consulta las reglas de suministro, el mapeo explícito entre `supplier_code` y `CardCode`, y la vigencia de homologación.
+
+Los estados de Business Partners se proyectan desde el catálogo didáctico existente. Este catálogo está identificado como simulado y no representa una conexión empresarial en vivo.
+
+La integración productiva todavía requiere una fuente empresarial autorizada para los estados BP y la homologación, además de información verificable sobre precios, desempeño y capacidad.
 
 ## Ejecutar pruebas
 
@@ -60,3 +64,48 @@ Desde la raíz del repositorio:
 ```bash
 pytest -q tests/test_agente_recomendacion_177876.py
 ```
+
+
+## Integración PostgreSQL — MVP local
+
+### Tablas utilizadas
+
+| Tabla | Función |
+|---|---|
+| `materials` | Identifica el material requerido |
+| `supplier_rules` | Lead Time, MOQ, MPQ y proveedor preferente |
+| `supplier_business_partner_map` | Relaciona el código de proveedor con CardCode |
+| `supplier_homologations` | Estado y vigencia de homologación |
+
+`mrp_recommendations` permanece disponible en el esquema, pero el agente no inserta recomendaciones ni genera órdenes de compra.
+
+### Configuración y ejecución
+
+La instancia local utiliza `docker-compose.postgres.yml` y la base `erp_agent_177876`.
+
+La contraseña se mantiene fuera del repositorio:
+
+`export PG_AGENT_PASSWORD="$(cat "$HOME/.config/erp-agent-177876/postgres_password")"`
+
+Para iniciar PostgreSQL:
+
+`docker compose --env-file /dev/null -f reglas_oc_y_op/agente_proveedores_177876/docker-compose.postgres.yml up -d`
+
+Para ejecutar la prueba positiva:
+
+`python -m reglas_oc_y_op.agente_proveedores_177876.integration_demo`
+
+### Prueba transaccional
+
+La demostración utiliza cinco proveedores ficticios para verificar mapeos, bloqueos, homologaciones aprobadas, suspendidas y vencidas.
+
+Las filas SQL se insertan en una transacción que termina con `ROLLBACK`. Al finalizar se verifica que no permanezcan las reglas, los mapeos ni las homologaciones de prueba.
+
+Los estados BP adicionales se construyen en memoria exclusivamente para esta demostración.
+
+### Limitaciones
+
+- El catálogo BP es didáctico, no una fuente empresarial en vivo.
+- Los precios, el desempeño y la capacidad no están disponibles en las reglas actuales y no se inventan.
+- No se crean órdenes de compra ni se modifica el inventario.
+- Todas las recomendaciones requieren aprobación humana.
