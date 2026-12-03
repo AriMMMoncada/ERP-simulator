@@ -43,5 +43,3 @@
   [RECOMENDACION         ] (MEDIA) CABLE-CU-14: pedir 3 BOBINA a V006 (Cables y Conductores del Bajio), LT 3 d, entra 914.4 M (requerido 750; sobrecompra 21.9%), costo $15,600.00 MXN. Requiere revision: sobrecompra mayor al 20%
 
 Resumen: {'ALERTA': 4, 'BLOQUEO': 2, 'ESCALAMIENTO': 1, 'RECOMENDACION': 3, 'APROBACION_AUTOMATICA': 3}
-
-Reportes escritos en /home/claude/erp/item/agentes/177622_uom_sourcing_resolver/evidencias/reporte_json.json y .md
