@@ -226,25 +226,7 @@ No se puede cerrar una gestión sin resultado.
 | Avisar de promesas incumplidas     | Cambiar el límite de crédito de un cliente    |
 
 
-## 9. Resumen: quién ejecuta cada regla
 
 
-| Regla                             | Ejecuta                           | Tabla principal                                           |
-| --------------------------------- | --------------------------------- | --------------------------------------------------------- |
-| RN-01 a RN-05                     | Sistema                           | `pedidos_venta`, `facturas_cliente`, `clientes`           |
-| RN-06, RN-07                      | Crédito (humano)                  | `pedidos_venta`, `bitacora`                               |
-| RN-08, RN-15, RN-19, RN-20, RN-22 | Agente                            | `pedidos_venta`, `facturas_cliente`, `gestiones_cobranza` |
-| RN-09, RN-10                      | Agente propone, Cobranza confirma | `cobro_aplicacion`                                        |
-| RN-11 a RN-14                     | Sistema                           | `cobros`, `cobro_aplicacion`, `facturas_cliente`          |
-| RN-16, RN-17, RN-18               | Humano con rol autorizado         | `notas_credito_cliente`, `facturas_cliente`, `bitacora`   |
-| RN-21, RN-23                      | Cobranza / sistema                | `gestiones_cobranza`                                      |
 
-
-## 10. Pendientes por confirmar
-
-* ¿Se acepta la tolerancia de 0 días (S3) o se define una?
-* ¿Las facturas en disputa dejan de bloquear? Si sí, se necesita un campo o estatus de disputa.
-* ¿Existe un monto máximo que Crédito pueda liberar sin otra aprobación?
-* ¿Los saldos a favor se pueden devolver al cliente o solo aplicar a facturas futuras?
-* ¿La tabla `bitacora` ya tiene columnas para valor anterior, valor nuevo y motivo? Hay que revisar su definición, que no aparece en el script revisado.
 
