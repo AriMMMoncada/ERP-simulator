@@ -187,60 +187,13 @@ Lo que hay que cambiar:
 * Que registrar_factura_proveedor y aplicar_pago_proveedor llenen asientos_contables y detalle_asiento.
 * Que los rechazos se guarden en bitacora.
 
-Consultas que se necesitan, probadas en PostgreSQL 16 con las tablas actuales:
+Para sacar los KPIs y que el agente tenga con qué decidir hacen falta cinco consultas. Todas salen de las tablas que ya existen, así que no hay que crear nada nuevo para tenerlas:
 
-Facturas por vencer en los próximos 7 días:
-```sql
-SELECT f.folio, p.razon_social, f.fecha_vencimiento, f.saldo
-FROM facturas_proveedor f
-JOIN proveedores p ON p.id_proveedor = f.proveedor_id
-WHERE f.estatus = 'A'
-  AND f.fecha_vencimiento BETWEEN CURRENT_DATE AND CURRENT_DATE + 7
-ORDER BY f.fecha_vencimiento;
-```
-
-Antigüedad de saldos vencidos por proveedor:
-```sql
-SELECT p.razon_social,
-       SUM(CASE WHEN CURRENT_DATE - f.fecha_vencimiento BETWEEN 1 AND 30  THEN f.saldo ELSE 0 END) AS "1-30",
-       SUM(CASE WHEN CURRENT_DATE - f.fecha_vencimiento BETWEEN 31 AND 60 THEN f.saldo ELSE 0 END) AS "31-60",
-       SUM(CASE WHEN CURRENT_DATE - f.fecha_vencimiento BETWEEN 61 AND 90 THEN f.saldo ELSE 0 END) AS "61-90",
-       SUM(CASE WHEN CURRENT_DATE - f.fecha_vencimiento > 90 THEN f.saldo ELSE 0 END) AS "mas de 90"
-FROM facturas_proveedor f
-JOIN proveedores p ON p.id_proveedor = f.proveedor_id
-WHERE f.estatus = 'A' AND f.fecha_vencimiento < CURRENT_DATE
-GROUP BY p.razon_social;
-```
-
-Mercancía recibida sin facturar:
-```sql
-SELECT o.folio AS oc, l.articulo, l.cantidad_recibida - l.cantidad_facturada AS por_facturar
-FROM oc_linea l
-JOIN ordenes_compra o ON o.oc_id = l.oc_id
-WHERE l.cantidad_recibida > l.cantidad_facturada;
-```
-
-Pagos a tiempo y días promedio de pago:
-```sql
-WITH ultimo_pago AS (
-  SELECT a.factura_id, MAX(pg.fecha) AS fecha_pago
-  FROM pago_aplicacion a
-  JOIN pagos pg ON pg.pago_id = a.pago_id
-  GROUP BY a.factura_id
-)
-SELECT ROUND(100.0 * AVG(CASE WHEN u.fecha_pago <= f.fecha_vencimiento THEN 1 ELSE 0 END), 1) AS pct_pagos_a_tiempo,
-       ROUND(AVG(u.fecha_pago - f.fecha), 1) AS dias_promedio_pago
-FROM facturas_proveedor f
-JOIN ultimo_pago u ON u.factura_id = f.factura_id
-WHERE f.estatus = 'C';
-```
-
-Días de recepción a factura:
-```sql
-SELECT ROUND(AVG(f.fecha - r.fecha), 1) AS dias_recepcion_a_factura
-FROM facturas_proveedor f
-JOIN recepciones r ON r.recepcion_id = f.recepcion_id;
-```
+* Facturas por vencer en los próximos 7 días, porque con ella el agente arma cada semana el lote de pagos que aprueba Tesorería, ordenado por fecha de vencimiento, y así no se paga tarde ni antes de tiempo.
+* Antigüedad de saldos vencidos por proveedor, separada en 1 a 30, 31 a 60, 61 a 90 y más de 90 días, porque Finanzas necesita ver a quién se le debe y desde cuándo, y de aquí sale el KPI de saldo vencido a más de 30 días.
+* Mercancía recibida sin facturar, porque mientras el proveedor no mande la factura esa deuda no aparece en el saldo por pagar, y con esta consulta el agente le recuerda a Compras que la pida.
+* Pagos a tiempo y días promedio de pago, porque la única forma de saber si se paga dentro de la condición de pago es comparar la fecha del último pago contra el vencimiento y contra la fecha de la factura, y de ahí salen dos de los KPIs.
+* Días de recepción a factura, porque mide cuánto tarda en llegar la factura después de recibir la mercancía, y si pasa de 3 días la deuda se queda esos días sin registrar y el saldo por pagar no cuadra con lo que ya entró al almacén.
 
 #### 9. Evidencias
 * Prueba de las funciones actuales en PostgreSQL 16, con una OC de 10 SSD a $1,000 y 8 recibidos:
@@ -256,4 +209,3 @@ JOIN recepciones r ON r.recepcion_id = f.recepcion_id;
 | aplicar_pago_proveedor | $4,280 | Pago PG-000002; saldo $0 y factura Cerrada |
 * Eventos_ISA95.json, con los eventos del ciclo de compra (RecepcionRegistrada, ConciliacionTresViasValidada, FacturaProveedorCreada y PagoProveedorAplicado).
 * Requerimientos_y_Diagramas.md, con los requerimientos y reglas del equipo de donde parte este proceso.
-* Con los datos de la prueba, las consultas de KPIs dan 100 % de pagos a tiempo y 30 días promedio de pago.
