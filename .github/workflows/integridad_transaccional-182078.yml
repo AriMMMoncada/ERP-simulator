@@ -1,6 +1,12 @@
 name: 182078 - Integridad Transaccional y Agentes IA (Pruebas)
 
 on:
+  pull_request:
+    branches: [ "development", "main" ]
+    paths:
+      - "Integridad_de_las_transacciones/*-182078.*"
+      - "tests/test_integridad_transaccional-182078.py"
+      - ".github/workflows/integridad_transaccional-182078.yml"
   workflow_dispatch:
     inputs:
       ejecutar_demo:
@@ -80,7 +86,7 @@ jobs:
           PY
 
       - name: Validar esquema PostgreSQL 16 (CHECK RFC, triggers RF-03/RF-05 y SP RF-02)
-        if: ${{ inputs.validar_postgresql == true || github.event_name == 'workflow_call' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.validar_postgresql == true }}
         run: |
           python - <<'PY'
           import os, pathlib, psycopg2
@@ -132,7 +138,7 @@ jobs:
           PY
 
       - name: Ejecutar demostración del Coordinador y los 8 Agentes IA
-        if: ${{ inputs.ejecutar_demo == true || github.event_name == 'workflow_call' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.ejecutar_demo == true }}
         run: |
           python Integridad_de_las_transacciones/coordinador_integridad-182078.py --demo
 
@@ -145,7 +151,7 @@ jobs:
           python -m unittest tests/test_integridad_transaccional-182078.py -v
 
       - name: Ejecutar pruebas offline preexistentes del repositorio (cero regresiones)
-        if: ${{ inputs.ejecutar_regresion_repo == true || github.event_name == 'workflow_call' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.ejecutar_regresion_repo == true }}
         run: |
           python -m pytest tests/test_erp_comercial_cristian.py Business-Partners/CristianGodinez/tests -vv
 

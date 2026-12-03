@@ -32,6 +32,8 @@ from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 MOD_DIR = ROOT_DIR / "Integridad_de_las_transacciones"
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 
 def _cargar(nombre_archivo: str) -> Any:
