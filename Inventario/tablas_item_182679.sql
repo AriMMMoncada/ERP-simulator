@@ -1,6 +1,16 @@
---- PROPUESTA DE LA TABLA ITEM
---- Autor: Alejandro Dominguez 182679
---- Se incluyen otras tablas necesarias para la creacion de la tabla ITEMS
+-- =============================================================================
+-- MÓDULO DE INVENTARIO ERP - Secciones 0, 1 y 2 del esquema `erp`
+-- Autor     : Alejandro Domínguez Castro - 182679
+-- Contenido : 0) ENUMs compartidos por todo el módulo
+--             1) Grupos de unidades de medida (uom_group, uom_conversion)
+--             2) Maestro de artículos (item)
+-- Idempotente: se puede ejecutar varias veces sin error.
+-- Las funciones y triggers (fn_convert_uom, etc.) viven en funciones_uom_182679.sql
+--
+-- Integración final: nombres alineados al esquema canónico del equipo
+-- (item_code, uom_group, uom_conversion, valores de ENUM) porque así los usan
+-- las secciones 3-9, sp_post_inventory_movement (182134) y la valuación (181884).
+-- =============================================================================
 
 -- Integración final: nombres alineados al esquema canónico del equipo
 -- (item_code, uom_group, uom_conversion, valores de ENUM) porque así los usan
